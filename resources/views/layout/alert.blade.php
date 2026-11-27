@@ -19,7 +19,7 @@
 </div>
 @endif
 
-@if(session('error'))
+@if(empty($onlyGlobalStatus) && session('error'))
 <div class="alert alert-error mb-4" role="alert" x-data="{ show: true }" x-show="show"
      x-transition:enter="transition ease-out duration-300"
      x-transition:enter-start="opacity-0 -translate-y-1"
@@ -59,23 +59,6 @@
         <p class="text-sm opacity-90">{{ session('info') }}</p>
     </div>
     <button @click="show = false" class="ml-auto shrink-0 text-blue-600 hover:text-blue-800 transition-colors">
-        <i class="fas fa-times text-sm"></i>
-    </button>
-</div>
-@endif
-
-@if($errors->any())
-<div class="alert alert-error mb-4" role="alert" x-data="{ show: true }" x-show="show">
-    <i class="fas fa-exclamation-circle text-red-600 mt-0.5 shrink-0"></i>
-    <div class="flex-1">
-        <p class="font-medium">Periksa kembali data Anda:</p>
-        <ul class="list-disc list-inside text-sm mt-1 space-y-0.5 opacity-90">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-    <button @click="show = false" class="ml-auto shrink-0 text-red-600 hover:text-red-800 transition-colors">
         <i class="fas fa-times text-sm"></i>
     </button>
 </div>

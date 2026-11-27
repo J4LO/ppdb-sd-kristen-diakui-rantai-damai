@@ -46,4 +46,37 @@ class PhotoLandingPageTest extends TestCase
         // Clean up
         $uploaded->delete();
     }
+
+    public function test_admin_upload_real_jpeg_converts_to_webp(): void
+    {
+        $source = public_path('images/original/hero/slide1.jpeg');
+        $this->assertFileExists($source);
+
+        $tmp = tempnam(sys_get_temp_dir(), 'ppdb_test_') . '.jpeg';
+        copy($source, $tmp);
+
+        $uploadedFile = new UploadedFile($tmp, 'banner.jpeg', 'image/jpeg', null, true);
+        $uploaded = null;
+
+        try {
+            $response = $this->actingAs($this->admin)->post(route('photo.upload'), [
+                'photo' => $uploadedFile,
+            ]);
+
+            $response->assertSessionHas('success');
+
+            $uploaded = foto::where('status', 'Mulai')->latest()->first();
+            $this->assertNotNull($uploaded);
+            $this->assertStringEndsWith('.webp', $uploaded->foto);
+            $this->assertTrue(Storage::disk('public')->exists('foto/' . $uploaded->foto));
+        } finally {
+            if (file_exists($tmp)) {
+                @unlink($tmp);
+            }
+            if ($uploaded) {
+                Storage::disk('public')->delete('foto/' . $uploaded->foto);
+                $uploaded->delete();
+            }
+        }
+    }
 }

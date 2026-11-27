@@ -17,9 +17,15 @@
                     Mendaftar kini lebih mudah! Lakukan pendaftaran, upload dokumen, dan pantau status penerimaan putra-putri Anda secara online kapan saja dan di mana saja.
                 </p>
                 <div class="hero-animate-3 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                    <button @click="registerModalOpen = true" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3.5 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all">
-                        Daftar Sekarang <i class="fas fa-arrow-right ml-2"></i>
-                    </button>
+                    @auth
+                        <a href="{{ auth()->user()->dashboardUrl() }}" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3.5 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-center">
+                            Ke Dashboard <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    @else
+                        <button @click="registerModalOpen = true" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3.5 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                            Daftar Sekarang <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    @endauth
                     <a href="#pendaftaran" class="bg-white/10 hover:bg-white/20 text-white border border-white/30 px-8 py-3.5 rounded-xl font-semibold text-lg backdrop-blur-sm transition-all text-center">
                         Pelajari Alur Pendaftaran
                     </a>
@@ -30,9 +36,9 @@
                 <div class="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 transform rotate-2 hover:rotate-0 transition-transform duration-500"
                      x-data="{ 
                          images: [
-                             '{{ asset('images/hero/slide1.jpeg') }}', 
-                             '{{ asset('images/hero/slide2.jpeg') }}', 
-                             '{{ asset('images/hero/slide3.jpeg') }}'
+                             { webp: '{{ asset('images/hero/slide1.webp') }}', fallback: '{{ asset('images/hero/slide1.jpeg') }}' }, 
+                             { webp: '{{ asset('images/hero/slide2.webp') }}', fallback: '{{ asset('images/hero/slide2.jpeg') }}' }, 
+                             { webp: '{{ asset('images/hero/slide3.webp') }}', fallback: '{{ asset('images/hero/slide3.jpeg') }}' }
                          ], 
                          currentIndex: 0 
                      }" 
@@ -40,10 +46,17 @@
                     
                     <div style="padding-bottom: 75%;" class="bg-slate-200 relative w-full block">
                         <template x-for="(image, index) in images" :key="index">
-                            <img :src="image" 
-                                 alt="SD Kristen Diakui Rantai Damai" 
-                                 class="absolute inset-0 object-cover w-full h-full transition-opacity duration-1000 ease-in-out"
-                                 :class="currentIndex === index ? 'opacity-100 z-10' : 'opacity-0 z-0'">
+                            <picture>
+                                <source type="image/webp" :srcset="image.webp">
+                                <img :src="image.fallback" 
+                                     alt="SD Kristen Diakui Rantai Damai" 
+                                     width="1200"
+                                     height="900"
+                                     decoding="async"
+                                     :fetchpriority="index === 0 ? 'high' : 'auto'"
+                                     class="absolute inset-0 object-cover w-full h-full transition-opacity duration-1000 ease-in-out"
+                                     :class="currentIndex === index ? 'opacity-100 z-10' : 'opacity-0 z-0'">
+                            </picture>
                         </template>
                     </div>
                     

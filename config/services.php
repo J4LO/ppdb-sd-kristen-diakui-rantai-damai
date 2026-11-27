@@ -31,4 +31,10 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+        'fail_open' => filter_var(env('TURNSTILE_FAIL_OPEN', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
 ];

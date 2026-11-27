@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CalonSiswa;
+use App\Models\CicilanDaftarUlang;
 use App\Models\DaftarUlang;
 use App\Models\PembayaranDaftarUlang;
 use App\Models\Seleksi;
@@ -108,7 +109,29 @@ class CalonSiswaDaftarUlangController extends Controller
         $totalSudahDibayar = $riwayatPembayaran->whereIn('status_du', ['Lunas', 'Diterima'])->sum('jml_bayar_du');
         $sisaBiaya = max(0, $totalBiaya - $totalSudahDibayar);
         $sisaTagihan = $sisaBiaya;
-        $minDp = min(500000, $sisaTagihan > 0 ? $sisaTagihan : 500000);
+
+        $jadwalCicilan = $daftarUlang
+            ? $daftarUlang->cicilanDaftarUlang()->orderBy('urutan')->get()
+            : collect();
+
+        $jumlahCicilanMaks = max(2, (int) ($tahunAjar?->jumlah_cicilan_maks ?? 2));
+
+        if ($jadwalCicilan->isNotEmpty()) {
+            // Siswa sudah punya jadwal termin: baca dari cicilan_daftar_ulang, jangan hitung ulang dari pengaturan baru
+            $cicilanAktif = $jadwalCicilan->count() > 1;
+            $terminPertama = $jadwalCicilan->first();
+            $terminBerikutnya = $jadwalCicilan->firstWhere('status', '!=', 'Lunas');
+            $dpNominal = (float) ($terminPertama?->nominal ?? $totalBiaya);
+            $nominalTerminBerikutnya = (float) ($terminBerikutnya?->nominal ?? $sisaTagihan);
+            $minDp = min($dpNominal, $sisaTagihan > 0 ? $sisaTagihan : $dpNominal);
+        } else {
+            $cicilanAktif = (bool) ($tahunAjar?->cicilan_aktif ?? true);
+            $dpNominal = $cicilanAktif
+                ? ($tahunAjar ? $tahunAjar->hitungNominalDp($totalBiaya) : round($totalBiaya * 0.5))
+                : $totalBiaya;
+            $nominalTerminBerikutnya = $sisaTagihan;
+            $minDp = min($dpNominal, $sisaTagihan > 0 ? $sisaTagihan : $dpNominal);
+        }
 
         $clientKey = $this->midtransService->getClientKey();
         $snapJsUrl = $this->midtransService->getSnapJsUrl();
@@ -124,6 +147,11 @@ class CalonSiswaDaftarUlangController extends Controller
             'sisaBiaya',
             'sisaTagihan',
             'minDp',
+            'cicilanAktif',
+            'jumlahCicilanMaks',
+            'jadwalCicilan',
+            'nominalTerminBerikutnya',
+            'tahunAjar',
             'pembayaranPending',
             'clientKey',
             'snapJsUrl'
@@ -173,16 +201,40 @@ class CalonSiswaDaftarUlangController extends Controller
             return response()->json(['success' => false, 'message' => 'Biaya daftar ulang sudah lunas penuh.'], 400);
         }
 
+        $jadwalCicilan = $daftarUlang->cicilanDaftarUlang()->orderBy('urutan')->get();
+        $cicilanAktif = (bool) ($tahunAjar?->cicilan_aktif ?? true);
+        $jumlahCicilanMaks = max(2, (int) ($tahunAjar?->jumlah_cicilan_maks ?? 2));
         $metodePembayaran = $request->input('metode_pembayaran', 'Lunas'); // 'DP 50%' atau 'Lunas'
+        $jumlahTerminInput = (int) $request->input('jumlah_termin', $jumlahCicilanMaks);
+        $jumlahTermin = max(2, min($jumlahCicilanMaks, $jumlahTerminInput));
 
-        if ($metodePembayaran === 'DP 50%' && $totalSudahDibayar == 0) {
-            $nominalBayar = (int) round($totalBiaya * 0.5);
-            $jenisBayar = 'Cicil';
-            $namaItem = 'DP Daftar Ulang PPDB (50%)';
+        if ($jadwalCicilan->isNotEmpty()) {
+            // Siswa sudah punya jadwal di cicilan_daftar_ulang: gunakan jadwal tersimpan, abaikan perubahan setting admin
+            $nextTermin = $jadwalCicilan->firstWhere('status', '!=', 'Lunas');
+            $nominalBayar = (int) round((float) ($nextTermin?->nominal ?? $sisaBiaya));
+            $nominalBayar = min($nominalBayar, (int) round($sisaBiaya));
+            $jenisBayar = ($nominalBayar >= (int) round($sisaBiaya)) ? 'Lunas' : 'Cicil';
+            $namaItem = ($nextTermin && $nextTermin->urutan > 1)
+                ? ('Pembayaran Cicilan Termin ' . $nextTermin->urutan . ' Daftar Ulang')
+                : 'Pembayaran Daftar Ulang PPDB';
         } else {
-            $nominalBayar = (int) round($sisaBiaya);
-            $jenisBayar = 'Lunas';
-            $namaItem = ($totalSudahDibayar > 0) ? 'Pelunasan Sisa Biaya Daftar Ulang' : 'Pelunasan Penuh Biaya Daftar Ulang';
+            if (!$cicilanAktif && $metodePembayaran === 'DP 50%') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pembayaran cicilan sedang tidak aktif. Silakan pilih pembayaran lunas.',
+                ], 422);
+            }
+
+            if ($metodePembayaran === 'DP 50%' && $totalSudahDibayar == 0) {
+                $nominalBayar = (int) round($tahunAjar ? $tahunAjar->hitungNominalDp($totalBiaya) : ($totalBiaya * 0.5));
+                $jenisBayar = 'Cicil';
+                $namaItem = 'Cicilan Pertama Daftar Ulang PPDB';
+            } else {
+                $nominalBayar = (int) round($sisaBiaya);
+                $jenisBayar = 'Lunas';
+                $jumlahTermin = 1;
+                $namaItem = ($totalSudahDibayar > 0) ? 'Pelunasan Sisa Biaya Daftar Ulang' : 'Pelunasan Penuh Biaya Daftar Ulang';
+            }
         }
 
         try {
@@ -245,6 +297,8 @@ class CalonSiswaDaftarUlangController extends Controller
                 ]);
             }
 
+            $this->syncCicilanSchedule($daftarUlang, $casis, $tahunAjar, $totalBiaya, $jenisBayar, $nominalBayar, $jumlahTermin);
+
             DB::commit();
 
             return response()->json([
@@ -289,16 +343,23 @@ class CalonSiswaDaftarUlangController extends Controller
             $totalBiaya = 5000000;
         }
 
+        $cicilanAktif = (bool) ($tahunAjar?->cicilan_aktif ?? true);
+        $minDp = $cicilanAktif
+            ? ($tahunAjar ? $tahunAjar->hitungNominalDp($totalBiaya) : ($totalBiaya * 0.5))
+            : $totalBiaya;
+
         // Hapus pemisah ribuan
         $jumlahBayar = (float) str_replace(['.', ','], ['', '.'], $request->jumlah_bayar);
 
         $request->validate([
-            'metode_pembayaran' => 'required|in:DP 50%,Lunas',
+            'metode_pembayaran' => $cicilanAktif ? 'required|in:DP 50%,Lunas' : 'required|in:Lunas',
             'jumlah_bayar' => [
                 'required',
-                function ($attribute, $value, $fail) use ($totalBiaya, $jumlahBayar) {
-                    if ($jumlahBayar < ($totalBiaya * 0.49)) {
-                        $fail('Pembayaran minimum untuk cicilan (DP) adalah 50% dari total biaya (Rp ' . number_format($totalBiaya * 0.5, 0, ',', '.') . ').');
+                function ($attribute, $value, $fail) use ($totalBiaya, $jumlahBayar, $minDp, $cicilanAktif) {
+                    if (!$cicilanAktif && $jumlahBayar < $totalBiaya) {
+                        $fail('Pembayaran cicilan tidak aktif. Nominal harus lunas sebesar Rp ' . number_format($totalBiaya, 0, ',', '.') . '.');
+                    } elseif ($jumlahBayar < ($minDp * 0.99)) {
+                        $fail('Pembayaran minimum untuk cicilan (DP) adalah Rp ' . number_format($minDp, 0, ',', '.') . '.');
                     } elseif ($jumlahBayar > $totalBiaya) {
                         $fail('Jumlah pembayaran tidak boleh melebihi total biaya daftar ulang (Rp ' . number_format($totalBiaya, 0, ',', '.') . ').');
                     }
@@ -365,6 +426,13 @@ class CalonSiswaDaftarUlangController extends Controller
                     'status_du' => 'Menunggu',
                 ]);
             }
+
+            $jumlahMaks = max(2, (int) ($tahunAjar?->jumlah_cicilan_maks ?? 2));
+            $jumlahTermin = ($jenisBayar === 'Lunas')
+                ? 1
+                : max(2, min($jumlahMaks, (int) $request->input('jumlah_termin', $jumlahMaks)));
+
+            $this->syncCicilanSchedule($daftarUlang, $casis, $tahunAjar, $totalBiaya, $jenisBayar, $jumlahBayar, $jumlahTermin);
 
             DB::commit();
 
@@ -495,12 +563,82 @@ class CalonSiswaDaftarUlangController extends Controller
                     if ($totalLunas >= $totalBiaya) {
                         $daftarUlang->update(['status_daftar_ulang' => 'Selesai']);
                     }
+
+                    CicilanDaftarUlang::syncFromDaftarUlang(
+                        $daftarUlang,
+                        $statusDu === 'Lunas' ? \Carbon\Carbon::parse($utcSettlementTime) : null
+                    );
                 }
 
                 Log::info("[AutoSync Midtrans DU] Order ID: {$pembayaranDu->order_id_du} diupdate menjadi {$statusDu}");
             }
         } catch (\Exception $e) {
             Log::info("[AutoSync Midtrans DU] Gagal sinkron status: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Simpan jadwal termin cicilan pada tabel cicilan_daftar_ulang bila belum ada.
+     */
+    protected function syncCicilanSchedule(
+        DaftarUlang $daftarUlang,
+        CalonSiswa $casis,
+        ?TahunAjaran $tahunAjar,
+        float $totalBiaya,
+        string $jenisBayar,
+        float $nominalBayarPertama,
+        ?int $jumlahTerminDipilih = null
+    ): void {
+        if (CicilanDaftarUlang::where('id_daftar_ulang', $daftarUlang->id_daftar_ulang)->exists()) {
+            return;
+        }
+
+        $hariJatuhTempo = max(1, (int) ($tahunAjar?->jatuh_tempo_hari ?? 30));
+        $currentDueDate = now();
+
+        if ($jenisBayar === 'Lunas' || $nominalBayarPertama >= $totalBiaya) {
+            CicilanDaftarUlang::create([
+                'id_daftar_ulang' => $daftarUlang->id_daftar_ulang,
+                'id_calon_siswa'  => $casis->id_calon_siswa,
+                'urutan'          => 1,
+                'nominal'         => $totalBiaya,
+                'jatuh_tempo'     => $currentDueDate->toDateString(),
+                'status'          => 'Pending',
+            ]);
+            return;
+        }
+
+        // Termin 1 (DP)
+        CicilanDaftarUlang::create([
+            'id_daftar_ulang' => $daftarUlang->id_daftar_ulang,
+            'id_calon_siswa'  => $casis->id_calon_siswa,
+            'urutan'          => 1,
+            'nominal'         => $nominalBayarPertama,
+            'jatuh_tempo'     => $currentDueDate->toDateString(),
+            'status'          => 'Pending',
+        ]);
+
+        // Termin 2..N (Sisa dibagi rata sesuai jumlah termin pilihan siswa dalam batas jumlah_cicilan_maks)
+        $sisa = max(0, $totalBiaya - $nominalBayarPertama);
+        if ($sisa > 0) {
+            $jumlahMaks = max(2, (int) ($tahunAjar?->jumlah_cicilan_maks ?? 2));
+            $totalTermin = $jumlahTerminDipilih ? max(2, min($jumlahMaks, $jumlahTerminDipilih)) : $jumlahMaks;
+            $jumlahSisaTermin = $totalTermin - 1;
+            $nominalPerTermin = floor($sisa / $jumlahSisaTermin);
+            $sisaPembulatan = $sisa - ($nominalPerTermin * $jumlahSisaTermin);
+
+            for ($i = 1; $i <= $jumlahSisaTermin; $i++) {
+                $currentDueDate = $currentDueDate->copy()->addDays($hariJatuhTempo);
+                $nominal = ($i === $jumlahSisaTermin) ? ($nominalPerTermin + $sisaPembulatan) : $nominalPerTermin;
+                CicilanDaftarUlang::create([
+                    'id_daftar_ulang' => $daftarUlang->id_daftar_ulang,
+                    'id_calon_siswa'  => $casis->id_calon_siswa,
+                    'urutan'          => $i + 1,
+                    'nominal'         => $nominal,
+                    'jatuh_tempo'     => $currentDueDate->toDateString(),
+                    'status'          => 'Belum Bayar',
+                ]);
+            }
         }
     }
 }

@@ -121,6 +121,8 @@
         </p>
     </div>
 
+    <x-quota-banner :tahunAjar="$aktivTahunAjaran ?? null" />
+
     {{-- Panel Publikasi (Menggantikan Banner Biru) --}}
     <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm" aria-live="polite">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">

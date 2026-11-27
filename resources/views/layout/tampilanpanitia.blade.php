@@ -39,13 +39,7 @@
 
         {{-- Brand --}}
         <div class="sidebar-brand">
-            <div class="w-9 h-9 flex items-center justify-center shrink-0">
-                <img src="{{ asset('images/logo-sd-kristen-diakui-rantai-damai.png') }}" alt="Logo SD Kristen Diakui Rantai Damai" class="w-full h-full object-contain drop-shadow-sm">
-            </div>
-            <div class="min-w-0">
-                <p class="text-white font-bold text-sm leading-tight truncate">PPDB SD Kristen</p>
-                <p class="text-green-300 text-xs">Portal Panitia</p>
-            </div>
+            <x-brand-logo variant="sidebar" subtitle="Portal Panitia" subtitleClass="text-green-300 text-xs" />
         </div>
 
         {{-- User Info --}}

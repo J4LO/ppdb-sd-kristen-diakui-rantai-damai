@@ -43,6 +43,8 @@
         <div class="absolute right-0 top-0 w-72 h-72 bg-white/5 rounded-full blur-3xl pointer-events-none -translate-y-1/2 translate-x-1/3"></div>
     </div>
 
+    <x-quota-banner :tahunAjar="$tahunAjaranBerlangsung ?? null" />
+
     {{-- 2. Bagian Perlu Tindakan Sekarang (Hanya tampil bila ada antrean > 0 dari controller) --}}
     @if($hasAntreanVar && $totalAntrean > 0)
         <section class="space-y-4">

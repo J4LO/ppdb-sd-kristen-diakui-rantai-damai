@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\tahunajar;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,8 +26,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('*', function ($view) {
-            $aktivTahunAjaran = tahunajar::where('status', 'Berlangsung')->first()
-                ?? tahunajar::where('status', 'Berakhir')->orderBy('updated_at', 'desc')->first();
+            $aktivTahunAjaran = Cache::remember('aktiv_tahun_ajaran', 3600, function () {
+                return tahunajar::where('status', 'Berlangsung')->first()
+                    ?? tahunajar::where('status', 'Berakhir')->orderBy('updated_at', 'desc')->first();
+            });
 
             $view->with('aktivTahunAjaran', $aktivTahunAjaran);
         });

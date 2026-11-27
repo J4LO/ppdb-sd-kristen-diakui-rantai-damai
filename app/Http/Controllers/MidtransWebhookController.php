@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CalonSiswa;
+use App\Models\CicilanDaftarUlang;
 use App\Models\DaftarUlang;
 use App\Models\Pembayaran;
 use App\Models\PembayaranDaftarUlang;
@@ -175,6 +176,11 @@ class MidtransWebhookController extends Controller
                     } else {
                         $daftarUlang->update(['status_daftar_ulang' => 'Menunggu']);
                     }
+
+                    CicilanDaftarUlang::syncFromDaftarUlang(
+                        $daftarUlang,
+                        $statusDu === 'Lunas' ? $utcSettlementTime : null
+                    );
                 }
 
                 DB::commit();

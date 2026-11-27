@@ -66,116 +66,245 @@
         </div>
 
         {{-- LAPISAN 1: KARTU BIAYA --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-stretch">
+        <style>
+            .ppdb-fee-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 30px;
+                align-items: stretch;
+            }
+            .ppdb-fee-card {
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+                padding: 32px 36px;
+                box-sizing: border-box;
+                border-width: 1px;
+                border-style: solid;
+                border-radius: 16px;
+                background-color: #ffffff;
+            }
+            .ppdb-fee-card--default {
+                border-color: rgba(226, 232, 240, 0.9);
+            }
+            .ppdb-fee-card--accent {
+                border-color: rgba(167, 243, 208, 0.95);
+            }
+            .ppdb-fee-row-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                min-height: 60px;
+                margin-bottom: 12px;
+            }
+            .ppdb-fee-label {
+                font-size: 12px;
+                line-height: 1.4;
+                min-height: 18px;
+                margin-bottom: 4px;
+            }
+            .ppdb-fee-title {
+                min-height: 28px;
+                line-height: 1.3;
+                margin-bottom: 8px;
+            }
+            .ppdb-fee-desc {
+                min-height: 3.2em;
+                line-height: 1.6;
+                margin-bottom: 16px;
+            }
+            .ppdb-fee-box {
+                flex: 1 1 auto;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                padding: 16px 20px;
+                border-radius: 12px;
+                background-color: #f8fafc;
+                border: 1px solid #f1f5f9;
+                margin-bottom: 16px;
+            }
+            .ppdb-fee-items {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                font-size: 15px;
+                line-height: 1.45;
+            }
+            .ppdb-fee-total {
+                padding-top: 12px;
+                margin-top: 14px;
+                border-top: 1px solid rgba(226, 232, 240, 0.8);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+            }
+            .ppdb-fee-note {
+                margin-top: auto;
+                padding-top: 16px;
+                border-top: 1px solid #f1f5f9;
+                font-size: 13px;
+                line-height: 1.5;
+                min-height: calc(3em + 16px);
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            @media (max-width: 767px) {
+                .ppdb-fee-grid {
+                    grid-template-columns: 1fr;
+                    gap: 20px;
+                }
+                .ppdb-fee-card {
+                    padding: 24px 20px;
+                }
+                .ppdb-fee-row-top {
+                    min-height: 48px;
+                }
+                .ppdb-fee-desc,
+                .ppdb-fee-note {
+                    min-height: auto;
+                }
+            }
+        </style>
+
+        <div class="ppdb-fee-grid">
             {{-- Card 1: Pendaftaran Online --}}
-            <div class="reveal bg-white rounded-2xl border border-slate-200/80 p-6 lg:p-7 flex flex-col justify-between shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-200 ease-out h-full" data-delay="0">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="w-12 h-12 bg-green-100 text-green-700 rounded-2xl flex items-center justify-center text-xl shadow-xs">
-                            <i class="fas fa-file-invoice-dollar"></i>
-                        </div>
+            <div class="reveal ppdb-fee-card ppdb-fee-card--default shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-200 ease-out" data-delay="0">
+                <div class="ppdb-fee-row-top">
+                    <div class="w-12 h-12 bg-green-100 text-green-700 rounded-2xl flex items-center justify-center text-xl shadow-xs shrink-0">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-1.5">
                         <span class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800 border border-green-200/80">
                             Tahap 1 · Pendaftaran
                         </span>
                     </div>
+                </div>
 
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Biaya Formulir</span>
-                    <h4 class="font-heading text-xl font-bold text-slate-900 mb-2">Pendaftaran Online</h4>
-                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
-                        Biaya formulir dibayarkan saat pengisian formulir online dan verifikasi berkas administrasi calon siswa.
-                    </p>
+                <span class="ppdb-fee-label font-semibold text-slate-400 uppercase tracking-wider block">Biaya Formulir</span>
+                <h3 class="ppdb-fee-title font-heading text-xl font-bold text-slate-900">Pendaftaran Online</h3>
+                <p class="ppdb-fee-desc text-slate-600 text-sm">
+                    Biaya formulir dibayarkan saat pengisian formulir online dan verifikasi berkas administrasi calon siswa.
+                </p>
 
-                    <div class="rounded-xl bg-slate-50 border border-slate-100 p-4 space-y-2.5 mb-4">
-                        <div class="flex items-center gap-2.5 text-sm text-slate-700">
+                <div class="ppdb-fee-box">
+                    <div class="ppdb-fee-items text-slate-700">
+                        <div class="flex items-center gap-2.5">
                             <i class="fas fa-check text-green-600 text-xs shrink-0"></i>
                             <span>Formulir pendaftaran online</span>
                         </div>
-                        <div class="flex items-center gap-2.5 text-sm text-slate-700">
+                        <div class="flex items-center gap-2.5">
                             <i class="fas fa-check text-green-600 text-xs shrink-0"></i>
                             <span>Verifikasi kelengkapan berkas</span>
                         </div>
-                        <div class="flex items-center gap-2.5 text-sm text-slate-700">
+                        <div class="flex items-center gap-2.5">
                             <i class="fas fa-check text-green-600 text-xs shrink-0"></i>
                             <span>Undangan seleksi observasi</span>
                         </div>
-                        <div class="pt-3 border-t border-slate-200/80 flex justify-between items-center">
-                            <span class="text-xs font-bold text-slate-700">Total Biaya Pendaftaran</span>
-                            <span class="font-heading text-xl font-extrabold text-green-700">
-                                Rp {{ number_format($aktivTahunAjaran->biaya_pendaftaran ?? 50000, 0, ',', '.') }}
-                            </span>
-                        </div>
+                    </div>
+                    <div class="ppdb-fee-total">
+                        <span class="text-xs font-bold text-slate-700">Total Biaya Pendaftaran</span>
+                        <span class="font-heading text-xl font-extrabold text-green-700">
+                            Rp {{ number_format($aktivTahunAjaran->biaya_pendaftaran ?? 50000, 0, ',', '.') }}
+                        </span>
                     </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500 min-h-[44px]">
-                    <i class="fas fa-check-circle text-green-600 shrink-0"></i>
+                <div class="ppdb-fee-note text-slate-500">
+                    <i class="fas fa-check-circle text-green-600 shrink-0 mt-0.5"></i>
                     <span>Dibayar 1x secara online (transfer bank, QRIS, atau gerai ritel). Tanpa unggah bukti pembayaran.</span>
                 </div>
             </div>
 
             {{-- Card 2: Biaya Daftar Ulang --}}
-            <div class="reveal bg-white rounded-2xl border border-emerald-200/80 p-6 lg:p-7 flex flex-col justify-between shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-200 ease-out h-full" data-delay="120">
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="w-12 h-12 bg-emerald-100 text-emerald-800 rounded-2xl flex items-center justify-center text-xl shadow-xs">
-                            <i class="fas fa-graduation-cap"></i>
-                        </div>
+            @php
+                $biayaPembangunan = (float) ($aktivTahunAjaran->biaya_pembangunan ?? 600000);
+                $biayaBuku = (float) ($aktivTahunAjaran->biaya_buku ?? 200000);
+                $biayaSeragam = (float) ($aktivTahunAjaran->biaya_seragam ?? 200000);
+                $totalDaftarUlang = $aktivTahunAjaran
+                    ? $aktivTahunAjaran->total_biaya_daftar_ulang
+                    : ($biayaPembangunan + $biayaBuku + $biayaSeragam);
+
+                $rincianCicilan = $aktivTahunAjaran
+                    ? $aktivTahunAjaran->hitungRincianCicilan($totalDaftarUlang)
+                    : [
+                        'cicilan_aktif' => true,
+                        'dp'            => round($totalDaftarUlang * 0.5),
+                        'sisa'          => $totalDaftarUlang - round($totalDaftarUlang * 0.5),
+                        'catatan'       => 'Pelunasan sisa bulan berikutnya.',
+                    ];
+            @endphp
+            <div class="reveal ppdb-fee-card ppdb-fee-card--accent shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-200 ease-out" data-delay="120">
+                <div class="ppdb-fee-row-top">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-800 rounded-2xl flex items-center justify-center text-xl shadow-xs shrink-0">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-1.5">
+                        @if($rincianCicilan['cicilan_aktif'])
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/80">
+                                Dapat Dicicil
+                            </span>
+                        @endif
                         <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200/80">
                             Tahap 2 · Setelah Lulus Seleksi
                         </span>
                     </div>
+                </div>
 
-                    <div class="flex items-baseline justify-between gap-2 mb-1 flex-wrap">
-                        <div>
-                            <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider block mb-1">Daftar Ulang Siswa Baru</span>
-                            <h4 class="font-heading text-xl font-bold text-slate-900">Biaya Daftar Ulang</h4>
+                <span class="ppdb-fee-label font-semibold text-emerald-700 uppercase tracking-wider block">Daftar Ulang Siswa Baru</span>
+                <h3 class="ppdb-fee-title font-heading text-xl font-bold text-slate-900">Biaya Daftar Ulang</h3>
+                <p class="ppdb-fee-desc text-slate-600 text-sm">
+                    Hanya dibayarkan apabila calon siswa telah dinyatakan <strong>Lulus Seleksi Observasi</strong>.
+                </p>
+
+                <div class="ppdb-fee-box">
+                    <div class="ppdb-fee-items text-slate-600">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="flex items-center gap-2">
+                                <i class="fas fa-building text-slate-400 text-xs shrink-0"></i> Biaya Pembangunan
+                            </span>
+                            <span class="font-semibold text-slate-800">
+                                Rp {{ number_format($biayaPembangunan, 0, ',', '.') }}
+                            </span>
                         </div>
-                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">
-                            Dapat Dicicil
-                        </span>
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="flex items-center gap-2">
+                                <i class="fas fa-book text-slate-400 text-xs shrink-0"></i> Buku &amp; Modul Belajar
+                            </span>
+                            <span class="font-semibold text-slate-800">
+                                Rp {{ number_format($biayaBuku, 0, ',', '.') }}
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="flex items-center gap-2">
+                                <i class="fas fa-tshirt text-slate-400 text-xs shrink-0"></i> Seragam Sekolah Lengkap
+                            </span>
+                            <span class="font-semibold text-slate-800">
+                                Rp {{ number_format($biayaSeragam, 0, ',', '.') }}
+                            </span>
+                        </div>
                     </div>
-
-                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
-                        Hanya dibayarkan apabila calon siswa telah dinyatakan <strong>Lulus Seleksi Observasi</strong>.
-                    </p>
-
-                    <div class="rounded-xl bg-slate-50 border border-slate-100 p-3.5 space-y-2 mb-4">
-                        <div class="flex justify-between items-center text-xs text-slate-600">
-                            <span class="flex items-center gap-2">
-                                <i class="fas fa-building text-slate-400"></i> Biaya Pembangunan
-                            </span>
-                            <span class="font-semibold text-slate-800">
-                                Rp {{ number_format($aktivTahunAjaran->biaya_pembangunan ?? 600000, 0, ',', '.') }}
-                            </span>
-                        </div>
-                        <div class="flex justify-between items-center text-xs text-slate-600">
-                            <span class="flex items-center gap-2">
-                                <i class="fas fa-book text-slate-400"></i> Buku &amp; Modul Belajar
-                            </span>
-                            <span class="font-semibold text-slate-800">
-                                Rp {{ number_format($aktivTahunAjaran->biaya_buku ?? 200000, 0, ',', '.') }}
-                            </span>
-                        </div>
-                        <div class="flex justify-between items-center text-xs text-slate-600">
-                            <span class="flex items-center gap-2">
-                                <i class="fas fa-tshirt text-slate-400"></i> Seragam Sekolah Lengkap
-                            </span>
-                            <span class="font-semibold text-slate-800">
-                                Rp {{ number_format($aktivTahunAjaran->biaya_seragam ?? 200000, 0, ',', '.') }}
-                            </span>
-                        </div>
-                        <div class="pt-2 border-t border-slate-200/80 flex justify-between items-center">
-                            <span class="text-xs font-bold text-slate-700">Total Biaya Daftar Ulang</span>
-                            <span class="font-heading text-xl font-extrabold text-emerald-800">
-                                Rp {{ number_format($aktivTahunAjaran->biaya_daftar_ulang ?? 1000000, 0, ',', '.') }}
-                            </span>
-                        </div>
+                    <div class="ppdb-fee-total">
+                        <span class="text-xs font-bold text-slate-700">Total Biaya Daftar Ulang</span>
+                        <span class="font-heading text-xl font-extrabold text-emerald-800">
+                            Rp {{ number_format($totalDaftarUlang, 0, ',', '.') }}
+                        </span>
                     </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500 min-h-[44px]">
-                    <i class="fas fa-info-circle text-emerald-600 shrink-0"></i>
-                    <span>Cicilan pertama Rp 500.000 (buku, seragam, uang muka pembangunan) saat daftar ulang. Pelunasan sisa bulan berikutnya.</span>
+                <div class="ppdb-fee-note text-slate-600">
+                    <i class="fas fa-info-circle text-emerald-600 shrink-0 mt-0.5"></i>
+                    @if($rincianCicilan['cicilan_aktif'])
+                        <span>
+                            Cicilan pertama <strong>Rp {{ number_format($rincianCicilan['dp'], 0, ',', '.') }}</strong> saat daftar ulang, sisa <strong>Rp {{ number_format($rincianCicilan['sisa'], 0, ',', '.') }}</strong>.
+                            {{ $rincianCicilan['catatan'] ?: 'Pelunasan sisa dilakukan pada bulan berikutnya.' }}
+                        </span>
+                    @else
+                        <span>Dibayar lunas saat daftar ulang.</span>
+                    @endif
                 </div>
             </div>
         </div>
@@ -667,11 +796,19 @@
 
         {{-- LAPISAN 4: TOMBOL CTA (Mandiri di luar semua kartu) --}}
         <div class="mt-10 flex flex-col items-center justify-center text-center">
-            <a href="#registrasi" @click.prevent="registerModalOpen = true" 
-               class="btn-cta-pulse inline-flex items-center justify-center gap-2.5 h-14 min-h-[56px] max-w-[420px] w-full px-8 text-lg font-semibold text-white bg-green-700 hover:bg-green-800 active:bg-green-900 rounded-[14px] shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-500/20 max-sm:w-full">
-                <span>Mulai Mendaftar Sekarang</span>
-                <i class="fas fa-arrow-right text-sm"></i>
-            </a>
+            @auth
+                <a href="{{ auth()->user()->dashboardUrl() }}"
+                   class="btn-cta-pulse inline-flex items-center justify-center gap-2.5 h-14 min-h-[56px] max-w-[420px] w-full px-8 text-lg font-semibold text-white bg-green-700 hover:bg-green-800 active:bg-green-900 rounded-[14px] shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-500/20 max-sm:w-full">
+                    <span>Ke Dashboard</span>
+                    <i class="fas fa-arrow-right text-sm"></i>
+                </a>
+            @else
+                <a href="#registrasi" @click.prevent="registerModalOpen = true" 
+                   class="btn-cta-pulse inline-flex items-center justify-center gap-2.5 h-14 min-h-[56px] max-w-[420px] w-full px-8 text-lg font-semibold text-white bg-green-700 hover:bg-green-800 active:bg-green-900 rounded-[14px] shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-500/20 max-sm:w-full">
+                    <span>Mulai Mendaftar Sekarang</span>
+                    <i class="fas fa-arrow-right text-sm"></i>
+                </a>
+            @endauth
             <p class="mt-3 text-sm text-slate-500">
                 Pendaftaran gratis. Biaya formulir Rp {{ number_format($aktivTahunAjaran->biaya_pendaftaran ?? 50000, 0, ',', '.') }} dibayar setelah akun dibuat dan data dilengkapi.
             </p>

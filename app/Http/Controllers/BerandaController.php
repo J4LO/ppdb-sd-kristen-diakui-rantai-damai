@@ -48,14 +48,15 @@ class BerandaController extends Controller
 
         $tahunAjaranString = $tahunAjaranBerlangsung?->tahun_ajaran ?? 'Tidak ada data tahun ajaran';
         $kuotaTotal = $tahunAjaranBerlangsung?->kuota ?? 0;
-        $kuotaTerisi = $totalDiterima;
-        $kuotaTersisa = max(0, $kuotaTotal - $kuotaTerisi);
+        $kuotaTerisi = $tahunAjaranBerlangsung ? $tahunAjaranBerlangsung->jumlahLulus() : $totalDiterima;
+        $kuotaTersisa = $tahunAjaranBerlangsung?->sisaKuota() ?? 0;
 
         return view('beranda', compact(
             'totalPendaftar',
             'totalDiterima',
             'totalDitolak',
             'tahunAjaranString',
+            'tahunAjaranBerlangsung',
             'kuotaTotal',
             'kuotaTerisi',
             'kuotaTersisa'

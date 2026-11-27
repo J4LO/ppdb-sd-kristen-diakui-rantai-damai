@@ -23,7 +23,7 @@ Route::get('/', [PengaturanController::class, 'index'])->name('login');
 Route::post('/registrasi', [LoginController::class, 'registrasi'])->name('registrasi');
 Route::post('/loginproses', [LoginController::class, 'loginproses'])->name('loginproses');
 Route::post('/lupa-password', [LoginController::class, 'resetPasswordPublic'])->name('password.reset.public');
-Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::match(['get', 'post'], '/logout', [LoginController::class, 'logout'])->name('logout');
 
 // Midtrans Webhook Notification Callback
 Route::post('/midtrans/notification', [MidtransWebhookController::class, 'handle'])->name('midtrans.notification');

@@ -183,15 +183,7 @@
 
         {{-- Brand & Tombol Tutup Mobile --}}
         <div class="sidebar-brand flex items-center justify-between px-4 py-2.5 border-b border-white/10 shrink-0">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 flex items-center justify-center shrink-0">
-                    <img src="{{ asset('images/logo-sd-kristen-diakui-rantai-damai.png') }}" alt="Logo SD Kristen Diakui Rantai Damai" class="w-full h-full object-contain drop-shadow-sm">
-                </div>
-                <div class="min-w-0">
-                    <p class="text-white font-bold text-sm leading-tight truncate">PPDB SD Kristen</p>
-                    <p class="text-emerald-300/80 text-[11px] truncate">Diakui Rantai Damai</p>
-                </div>
-            </div>
+            <x-brand-logo variant="sidebar" subtitle="Diakui Rantai Damai" subtitleClass="text-emerald-300/80 text-[11px] truncate" />
             {{-- Tombol Tutup Sidebar (<1024px) --}}
             <button type="button"
                     x-ref="closeButton"

@@ -10,6 +10,7 @@
         "laravel-vite-plugin": "^1.0",
         "lodash": "^4.17.21",
         "postcss": "^8.4.41",
+        "sharp": "^0.35.5",
         "vite": "^5.0"
     },
     "dependencies": {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CalonSiswa;
+use App\Models\CicilanDaftarUlang;
 use App\Models\DaftarUlang;
 use App\Models\PembayaranDaftarUlang;
 use App\Models\TahunAjaran;
@@ -270,6 +271,8 @@ class AdminDaftarUlangController extends Controller
 
             $daftarUlang->save();
 
+            CicilanDaftarUlang::syncFromDaftarUlang($daftarUlang, $tglBayar);
+
             DB::commit();
 
             return redirect()->back()->with('success', 'Pembayaran tunai sebesar Rp ' . number_format($nominal, 0, ',', '.') . ' berhasil dicatat (No. Kuitansi: ' . $noKuitansi . ').');
@@ -455,6 +458,11 @@ class AdminDaftarUlangController extends Controller
                     }
 
                     $daftarUlang->save();
+
+                    CicilanDaftarUlang::syncFromDaftarUlang(
+                        $daftarUlang,
+                        $statusDu === 'Lunas' ? Carbon::parse($utcSettlementTime) : null
+                    );
                 }
 
                 Log::info("[Admin AutoSync Midtrans DU] Order ID: {$pembayaranDu->order_id_du} diupdate menjadi {$statusDu}");
@@ -493,6 +501,8 @@ class AdminDaftarUlangController extends Controller
                 'waktu_lunas' => ($statusDu === 'Lunas') ? now() : null,
             ]);
         }
+
+        CicilanDaftarUlang::syncFromDaftarUlang($daftarUlang, ($statusDu === 'Lunas') ? now() : null);
 
         $item = $this->decorateCasisDaftarUlang($casis);
         if ($item->totalTerbayar >= $item->minCicilan1 && $daftarUlang->status_berkas === 'Diterima') {

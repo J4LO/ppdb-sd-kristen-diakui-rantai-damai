@@ -91,44 +91,8 @@
         </div>
     </div>
 
-    {{-- 2. Flash Messages & Error Handling --}}
-    @if(session('success'))
-        <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3.5 rounded-2xl flex items-start gap-3 text-sm shadow-xs" role="alert">
-            <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fas fa-check text-xs"></i>
-            </div>
-            <div class="flex-1">
-                <p class="font-bold text-emerald-950">Berhasil!</p>
-                <p class="text-emerald-800 mt-0.5">{{ session('success') }}</p>
-            </div>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3.5 rounded-2xl flex items-start gap-3 text-sm shadow-xs" role="alert">
-            <div class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fas fa-exclamation text-xs"></i>
-            </div>
-            <div class="flex-1">
-                <p class="font-bold text-rose-950">Gagal Mengunggah!</p>
-                <p class="text-rose-800 mt-0.5">{{ session('error') }}</p>
-            </div>
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="bg-rose-50 border border-rose-200 text-rose-900 p-4 rounded-2xl shadow-xs space-y-2" role="alert">
-            <div class="flex items-center gap-2 font-bold text-rose-950 text-sm">
-                <i class="fas fa-exclamation-triangle text-rose-600"></i>
-                <span>Harap perhatikan persyaratan file foto berikut:</span>
-            </div>
-            <ul class="list-disc list-inside text-xs pl-4 space-y-1 text-rose-700">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    {{-- 2. Ringkasan Error Validasi (Flash session ditangani oleh layout/alert.blade.php) --}}
+    <x-validation-summary title="Harap perhatikan persyaratan file foto berikut:" />
 
     {{-- 3. Dua Kartu Sejajar (Height Matching / items-stretch) --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">

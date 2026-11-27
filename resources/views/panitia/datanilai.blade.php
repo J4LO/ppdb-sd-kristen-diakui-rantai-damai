@@ -31,6 +31,8 @@
         </form>
     </div>
 
+    <x-quota-banner :tahunAjar="$tahunAjarBerlangsung ?? null" />
+
     {{-- 4 Kartu Ringkasan Statistik --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {{-- Total Peserta Layak --}}

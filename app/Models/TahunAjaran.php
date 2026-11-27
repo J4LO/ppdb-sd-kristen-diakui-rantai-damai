@@ -27,18 +27,28 @@ class TahunAjaran extends Model
         'status',
         'tgl_seleksi',
         'nama_kepala_sekolah',
+        'cicilan_aktif',
+        'jumlah_cicilan_maks',
+        'dp_tipe',
+        'dp_nilai',
+        'jatuh_tempo_hari',
+        'catatan_cicilan',
     ];
 
     protected $casts = [
-        'mulai_pendaftaran' => 'date',
-        'batas_pendaftaran' => 'date',
-        'tgl_seleksi' => 'date',
-        'kuota' => 'integer',
-        'biaya_pendaftaran' => 'decimal:2',
-        'biaya_pembangunan' => 'decimal:2',
-        'biaya_buku' => 'decimal:2',
-        'biaya_seragam' => 'decimal:2',
-        'biaya_daftar_ulang' => 'decimal:2',
+        'mulai_pendaftaran'   => 'date',
+        'batas_pendaftaran'   => 'date',
+        'tgl_seleksi'         => 'date',
+        'kuota'               => 'integer',
+        'biaya_pendaftaran'   => 'decimal:2',
+        'biaya_pembangunan'   => 'decimal:2',
+        'biaya_buku'          => 'decimal:2',
+        'biaya_seragam'       => 'decimal:2',
+        'biaya_daftar_ulang'  => 'decimal:2',
+        'cicilan_aktif'       => 'boolean',
+        'jumlah_cicilan_maks' => 'integer',
+        'dp_nilai'            => 'decimal:2',
+        'jatuh_tempo_hari'    => 'integer',
     ];
 
     public function calonSiswa()
@@ -96,6 +106,105 @@ class TahunAjaran extends Model
     public function getIdAjarAttribute()
     {
         return $this->id_tahun_ajaran;
+    }
+
+    /**
+     * Total biaya daftar ulang yang selalu konsisten dengan jumlah rincian komponen.
+     */
+    public function getTotalBiayaDaftarUlangAttribute(): float
+    {
+        $komponen = (float) ($this->biaya_pembangunan ?? 0)
+            + (float) ($this->biaya_buku ?? 0)
+            + (float) ($this->biaya_seragam ?? 0);
+
+        if ($komponen > 0) {
+            return $komponen;
+        }
+
+        return (float) ($this->biaya_daftar_ulang ?? 0);
+    }
+
+    /**
+     * Hitung jumlah calon siswa yang dinyatakan lulus/diterima pada tahun ajaran ini.
+     * Menggunakan tb_calon_siswa.status_pendaftaran = 'Diterima' (soft-deleted otomatis dikecualikan).
+     */
+    public function jumlahLulus(): int
+    {
+        return CalonSiswa::where('id_tahun_ajaran', $this->id_tahun_ajaran)
+            ->where('status_pendaftaran', 'Diterima')
+            ->count();
+    }
+
+    /**
+     * Cek apakah kuota pada tahun ajaran ini dibatasi (tidak null dan > 0).
+     */
+    public function kuotaTerbatas(): bool
+    {
+        return $this->kuota !== null && (int) $this->kuota > 0;
+    }
+
+    /**
+     * Sisa kuota kursi; null jika kuota tanpa batas.
+     */
+    public function sisaKuota(): ?int
+    {
+        if (!$this->kuotaTerbatas()) {
+            return null;
+        }
+
+        return max(0, (int) $this->kuota - $this->jumlahLulus());
+    }
+
+    /**
+     * Cek apakah kuota penerimaan sudah penuh.
+     */
+    public function kuotaPenuh(): bool
+    {
+        return $this->kuotaTerbatas() && $this->jumlahLulus() >= (int) $this->kuota;
+    }
+
+    /**
+     * Hitung nominal DP / cicilan pertama berdasarkan pengaturan tahun ajaran.
+     */
+    public function hitungNominalDp(?float $totalBiaya = null): float
+    {
+        $total = $totalBiaya ?? $this->total_biaya_daftar_ulang;
+        if ($total <= 0) {
+            return 0;
+        }
+
+        if (!$this->cicilan_aktif) {
+            return $total;
+        }
+
+        $nilai = (float) ($this->dp_nilai ?? 50);
+        if (($this->dp_tipe ?? 'persen') === 'persen') {
+            $dp = round($total * (min(100, max(1, $nilai)) / 100));
+        } else {
+            $dp = round(max(1, $nilai));
+        }
+
+        return min($total, max(0, $dp));
+    }
+
+    /**
+     * Hitung rincian cicilan (DP dan sisa) untuk tampilan landing page & pratinjau.
+     */
+    public function hitungRincianCicilan(?float $totalBiaya = null): array
+    {
+        $total = $totalBiaya ?? $this->total_biaya_daftar_ulang;
+        $dp = $this->hitungNominalDp($total);
+        $sisa = max(0, $total - $dp);
+
+        return [
+            'cicilan_aktif' => (bool) ($this->cicilan_aktif ?? true),
+            'total'         => $total,
+            'dp'            => $dp,
+            'sisa'          => $sisa,
+            'jumlah_maks'   => (int) ($this->jumlah_cicilan_maks ?? 2),
+            'jatuh_tempo'   => $this->jatuh_tempo_hari ? (int) $this->jatuh_tempo_hari : null,
+            'catatan'       => $this->catatan_cicilan,
+        ];
     }
 }
 

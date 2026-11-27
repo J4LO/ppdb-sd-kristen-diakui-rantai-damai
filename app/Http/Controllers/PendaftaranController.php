@@ -180,12 +180,16 @@ class PendaftaranController extends Controller
 
         $casis = CalonSiswa::findOrFail($id);
 
-        $this->verifikasiService->overrideStatusPendaftaran(
-            $casis,
-            $validated['status_pendaftaran'],
-            $validated['alasan'],
-            Auth::user()
-        );
+        try {
+            $this->verifikasiService->overrideStatusPendaftaran(
+                $casis,
+                $validated['status_pendaftaran'],
+                $validated['alasan'],
+                Auth::user()
+            );
+        } catch (\RuntimeException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
 
         return redirect()->back()->with('success', "Status pendaftaran {$casis->nama_calon_siswa} berhasil di-override menjadi {$validated['status_pendaftaran']}.");
     }

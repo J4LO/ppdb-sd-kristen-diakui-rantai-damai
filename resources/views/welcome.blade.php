@@ -40,18 +40,22 @@
 <body class="font-sans antialiased text-slate-800 bg-slate-50" 
       x-data="{ 
           mobileMenuOpen: false, 
-          loginModalOpen: {{ (session('login_modal') || session('error') || ($errors->any() && !old('name') && !old('email_reset'))) ? 'true' : 'false' }}, 
-          registerModalOpen: {{ ($errors->any() && old('name')) ? 'true' : 'false' }}, 
-          forgotPasswordModalOpen: {{ (session('forgot_error') || ($errors->any() && old('email_reset'))) ? 'true' : 'false' }}, 
-          scrolled: false 
+          loginModalOpen: {{ (!auth()->check() && (session('login_modal') || $errors->login->any())) ? 'true' : 'false' }}, 
+          registerModalOpen: {{ (!auth()->check() && (session('register_modal') || $errors->register->any())) ? 'true' : 'false' }}, 
+          forgotPasswordModalOpen: {{ (!auth()->check() && (session('forgot_error') || ($errors->any() && old('email_reset')))) ? 'true' : 'false' }}, 
+          scrolled: (window.scrollY > 20) 
       }" 
-      @scroll.window="scrolled = (window.pageYOffset > 20)">
+      x-init="scrolled = (window.scrollY > 20)"
+      x-effect="document.body.classList.toggle('overflow-hidden', loginModalOpen || registerModalOpen || forgotPasswordModalOpen)"
+      @scroll.window="scrolled = (window.scrollY > 20)"
+      @pageshow.window="scrolled = (window.scrollY > 20)"
+      @hashchange.window="scrolled = (window.scrollY > 20)">
 
     @include('components.landing.navbar')
 
-    {{-- Global Alert --}}
+    {{-- Global Alert (hanya pesan sukses/info/warning di luar modal) --}}
     <div class="fixed top-24 left-0 right-0 z-40 max-w-2xl mx-auto px-4">
-        @include('layout.alert')
+        @include('layout.alert', ['onlyGlobalStatus' => true])
     </div>
 
     @include('components.landing.hero')

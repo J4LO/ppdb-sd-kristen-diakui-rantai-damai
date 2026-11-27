@@ -1066,6 +1066,7 @@
                                             </div>
                                         </label>
 
+                                        @if($cicilanAktif ?? ($tahunAjar?->cicilan_aktif ?? true))
                                         {{-- Opsi 2: Cicil Pertama (Nominal Terkunci) --}}
                                         <label for="opsi_cicil_pertama" class="du-touch-target w-full flex items-start gap-3 p-3.5 border-2 border-slate-200 rounded-xl {{ $pembayaranPending ? 'opacity-60 cursor-not-allowed bg-slate-50' : 'cursor-pointer hover:border-blue-400 transition-all has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/50' }}">
                                             <input type="radio" id="opsi_cicil_pertama" name="jenis_bayar_du" value="Cicil"
@@ -1078,32 +1079,63 @@
                                                     <span class="font-extrabold text-slate-900 text-sm tabular-nums">Rp {{ number_format($minDp, 0, ',', '.') }}</span>
                                                 </div>
                                                 <p class="text-xs text-slate-600 mt-1 leading-snug">
-                                                    Rp {{ number_format($minDp, 0, ',', '.') }} (buku, seragam, dan uang muka pembangunan)
+                                                    Rp {{ number_format($minDp, 0, ',', '.') }} ({{ $tahunAjar?->catatan_cicilan ?: 'cicilan pertama saat daftar ulang' }})
                                                 </p>
+                                                @if(($jumlahCicilanMaks ?? 2) > 2 && empty($jadwalCicilan?->count()))
+                                                    <div class="mt-2 flex items-center gap-2" onclick="event.stopPropagation()">
+                                                        <label for="jumlah_termin" class="text-xs font-semibold text-slate-700">Jumlah Termin:</label>
+                                                        <select id="jumlah_termin" name="jumlah_termin" class="text-xs rounded-lg border border-slate-300 px-2 py-1 bg-white text-slate-800" {{ $pembayaranPending ? 'disabled' : '' }}>
+                                                            @for($t = 2; $t <= ($jumlahCicilanMaks ?? 2); $t++)
+                                                                <option value="{{ $t }}" {{ $t === ($jumlahCicilanMaks ?? 2) ? 'selected' : '' }}>{{ $t }}x Termin</option>
+                                                            @endfor
+                                                        </select>
+                                                    </div>
+                                                @endif
                                             </div>
                                         </label>
+                                        @endif
                                     </div>
                                 </div>
 
                             {{-- =========================================================
                                  SKENARIO B: SETELAH CICILAN PERTAMA
-                                 (Satu aksi: Lunasi Sisa Rp {sisa} sesuai Tahap 2)
+                                 (Pembayaran termin berikutnya sesuai jadwal cicilan_daftar_ulang)
                                  ========================================================= --}}
                             @else
+                                @php
+                                    $nominalBayarBerikutnya = $nominalTerminBerikutnya ?? $sisaTagihan;
+                                @endphp
                                 <div class="mb-4">
                                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                                        Pelunasan Tahap 2
+                                        Pembayaran Termin Berikutnya
                                     </label>
                                     <div class="p-3.5 border-2 border-blue-600 bg-blue-50/50 rounded-xl {{ $pembayaranPending ? 'opacity-60' : '' }}">
                                         <div class="flex items-center justify-between mb-1">
-                                            <span class="font-bold text-slate-900 text-sm">Lunasi Sisa Uang Pembangunan</span>
-                                            <span class="font-extrabold text-blue-800 text-base tabular-nums">Rp {{ number_format($sisaTagihan, 0, ',', '.') }}</span>
+                                            <span class="font-bold text-slate-900 text-sm">Tagihan Termin Aktif</span>
+                                            <span class="font-extrabold text-blue-800 text-base tabular-nums">Rp {{ number_format($nominalBayarBerikutnya, 0, ',', '.') }}</span>
                                         </div>
                                         <p class="text-xs text-slate-600 leading-snug m-0">
-                                            Sesuai ketentuan tahap 2, sisa uang pembangunan dilunasi dalam satu pembayaran paling lambat tanggal jatuh tempo.
+                                            Nominal mengikuti jadwal termin yang sudah tersimpan untuk pendaftaran Anda.
                                         </p>
                                         <input type="hidden" name="jenis_bayar_du" value="Lunas">
                                     </div>
+                                    @if(!empty($jadwalCicilan) && $jadwalCicilan->count() > 1)
+                                        <div class="mt-2.5 space-y-1.5">
+                                            @foreach($jadwalCicilan as $termin)
+                                                <div class="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                                                    <span class="font-medium text-slate-700">
+                                                        Termin {{ $termin->urutan }}
+                                                        @if($termin->jatuh_tempo)
+                                                            <span class="text-slate-400">({{ $termin->jatuh_tempo->format('d/m/Y') }})</span>
+                                                        @endif
+                                                    </span>
+                                                    <span class="font-semibold {{ $termin->status === 'Lunas' ? 'text-emerald-700' : 'text-slate-800' }}">
+                                                        Rp {{ number_format($termin->nominal, 0, ',', '.') }} · {{ $termin->status }}
+                                                    </span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
                             @endif
 
@@ -1111,7 +1143,7 @@
                             <div class="mb-4 p-3 bg-blue-50/80 border border-blue-200 rounded-xl flex items-center justify-between">
                                 <span class="text-xs font-semibold text-blue-900">Nominal yang akan dibayar:</span>
                                 <span id="nominal-display" class="text-base font-extrabold text-blue-800 tabular-nums">
-                                    Rp {{ number_format(!$isCicilanPertamaLunas ? $totalBiaya : $sisaTagihan, 0, ',', '.') }}
+                                    Rp {{ number_format(!$isCicilanPertamaLunas ? $totalBiaya : ($nominalTerminBerikutnya ?? $sisaTagihan), 0, ',', '.') }}
                                 </span>
                             </div>
 
@@ -1323,7 +1355,8 @@
             body: JSON.stringify({
                 metode_pembayaran: currentMetode,
                 jenis_bayar_du: currentJenis,
-                nominal_custom: currentNominal
+                nominal_custom: currentNominal,
+                jumlah_termin: document.getElementById('jumlah_termin')?.value || null
             })
         })
         .then(response => response.json())

@@ -135,22 +135,8 @@ class PembayaranController extends Controller
         $isArchived = !empty($archivedCasis);
 
         $tahunAjarBerlangsung = TahunAjaran::where('status', 'Berlangsung')->first();
-        $kuotaTersedia = false;
-        $pesanKuota = '';
-
-        if ($tahunAjarBerlangsung) {
-            $jumlahPendaftar = CalonSiswa::where('id_tahun_ajaran', $tahunAjarBerlangsung->id_tahun_ajaran)->count();
-
-            if ($jumlahPendaftar < $tahunAjarBerlangsung->kuota) {
-                $kuotaTersedia = true;
-                $sisaKuota = $tahunAjarBerlangsung->kuota - $jumlahPendaftar;
-                $pesanKuota = "Kuota tersisa: {$sisaKuota} dari {$tahunAjarBerlangsung->kuota}";
-            } else {
-                $pesanKuota = "Mohon maaf, kuota pendaftaran untuk tahun ajaran {$tahunAjarBerlangsung->tahun_ajaran} sudah penuh.";
-            }
-        } else {
-            $pesanKuota = "Tidak ada tahun ajaran yang sedang berlangsung saat ini.";
-        }
+        $kuotaTersedia = (bool) $tahunAjarBerlangsung;
+        $pesanKuota = $tahunAjarBerlangsung ? '' : 'Tidak ada tahun ajaran yang sedang berlangsung saat ini.';
 
         return view('pembayaran.infobayar', compact('user', 'casis', 'archivedCasis', 'isArchived', 'kuotaTersedia', 'pesanKuota', 'tahunAjarBerlangsung'));
     }

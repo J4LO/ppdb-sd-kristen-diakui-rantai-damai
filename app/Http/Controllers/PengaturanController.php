@@ -10,19 +10,23 @@ use App\Models\Seleksi;
 use App\Models\Panitia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\HasilSeleksiNotification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
+use App\Services\ImageWebpConverter;
 
 class PengaturanController extends Controller
 {
     public function index()
     {
         $foto = foto::where('status', 'Mulai')->first();
-        return view('welcome', compact('foto'));
+        return response()
+            ->view('welcome', compact('foto'))
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     }
 
     public function pengaturan()
@@ -31,21 +35,37 @@ class PengaturanController extends Controller
         return view('pengaturan.landingpage', compact('latestPhoto'));
     }
 
-    public function upload(Request $request)
+    public function upload(Request $request, ImageWebpConverter $webpConverter)
     {
         try {
             // Validasi file
             $request->validate([
-                'photo' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:3048',
+                'photo' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:3048',
             ]);
 
-            $imageName = time() . '.' . $request->photo->extension();
+            $baseName = (string) time();
+            $ext = strtolower($request->photo->extension() ?: 'jpg');
+            $rawName = $baseName . '.' . $ext;
+            $imageName = $rawName;
 
             DB::beginTransaction();
 
-            // Upload file ke storage
-            if (!$request->photo->storeAs('foto', $imageName, 'public')) {
+            // Upload file sementara ke storage
+            if (!$request->photo->storeAs('foto', $rawName, 'public')) {
                 throw new \Exception('Gagal mengunggah file.');
+            }
+
+            // Konversi otomatis ke WebP (maks lebar 1600px, quality 80) kecuali SVG/WebP
+            if (!in_array($ext, ['svg', 'webp'], true)) {
+                $disk = Storage::disk('public');
+                $rawPath = $disk->path('foto/' . $rawName);
+                $webpName = $baseName . '.webp';
+                $webpPath = $disk->path('foto/' . $webpName);
+
+                if ($webpConverter->convert($rawPath, $webpPath, 1600, 80, false)) {
+                    $disk->delete('foto/' . $rawName);
+                    $imageName = $webpName;
+                }
             }
 
             // Mengubah status semua foto lama menjadi 'Berakhir'
@@ -60,6 +80,8 @@ class PengaturanController extends Controller
             DB::commit();
 
             return redirect()->back()->with('success', 'Foto berhasil diunggah! File disimpan di storage/app/public/foto/' . $imageName);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
 
@@ -152,8 +174,11 @@ class PengaturanController extends Controller
         if ($totalBiayaMasuk <= 0 && $request->filled('biaya_daftar_ulang')) {
             $totalBiayaMasuk = (float) $request->input('biaya_daftar_ulang');
         }
+        $totalFinal = $totalBiayaMasuk > 0 ? $totalBiayaMasuk : 1000000;
 
-        $tahunajar = TahunAjaran::create([
+        $cicilanData = $this->validateCicilanSettings($request, $totalFinal);
+
+        $tahunajar = TahunAjaran::create(array_merge([
             'tahun_ajaran' => $request->tahun_ajar ?? $request->tahun_ajaran,
             'mulai_pendaftaran' => $request->mulai_pendaftaran,
             'batas_pendaftaran' => $request->batas_pendaftaran,
@@ -165,8 +190,10 @@ class PengaturanController extends Controller
             'biaya_pembangunan' => $biayaPembangunan,
             'biaya_buku' => $biayaBuku,
             'biaya_seragam' => $biayaSeragam,
-            'biaya_daftar_ulang' => $totalBiayaMasuk > 0 ? $totalBiayaMasuk : 1000000,
-        ]);
+            'biaya_daftar_ulang' => $totalFinal,
+        ], $cicilanData));
+
+        Cache::forget('aktiv_tahun_ajaran');
 
         return redirect()->route('beranda.tahun')->with('success', 'Data Berhasil Disimpan');
     }
@@ -179,15 +206,20 @@ class PengaturanController extends Controller
 
     public function update(Request $request, $id)
     {
+        $existing = TahunAjaran::where('id_tahun_ajaran', $id)->firstOrFail();
+
         $data = [
             'tahun_ajaran' => $request->input('tahun_ajar') ?? $request->input('tahun_ajaran'),
             'mulai_pendaftaran' => $request->input('mulai_pendaftaran'),
             'batas_pendaftaran' => $request->input('batas_pendaftaran'),
             'status' => $request->input('status'),
             'tgl_seleksi' => $request->input('tgl_seleksi'),
-            'kuota' => $request->input('kuota'),
             'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah'),
         ];
+
+        if ($request->has('kuota')) {
+            $data['kuota'] = $request->input('kuota');
+        }
 
         if ($request->filled('biaya_pendaftaran')) {
             $data['biaya_pendaftaran'] = $request->input('biaya_pendaftaran');
@@ -215,7 +247,14 @@ class PengaturanController extends Controller
             $data['biaya_daftar_ulang'] = (float) $request->input('biaya_daftar_ulang');
         }
 
+        $totalDaftarUlang = (float) ($data['biaya_daftar_ulang'] ?? $existing->total_biaya_daftar_ulang);
+
+        if ($request->has('dp_tipe') || $request->has('jumlah_cicilan_maks') || $request->has('cicilan_aktif')) {
+            $data = array_merge($data, $this->validateCicilanSettings($request, $totalDaftarUlang));
+        }
+
         TahunAjaran::where('id_tahun_ajaran', $id)->update($data);
+        Cache::forget('aktiv_tahun_ajaran');
 
         return redirect()->route('beranda.tahun')->with('success', 'Data Berhasil Diperbarui');
     }
@@ -223,7 +262,58 @@ class PengaturanController extends Controller
     public function delete(Request $request, $id)
     {
         TahunAjaran::where('id_tahun_ajaran', $id)->delete();
+        Cache::forget('aktiv_tahun_ajaran');
         return redirect()->route('beranda.tahun')->with('success', 'Data Berhasil Dihapus');
+    }
+
+    /**
+     * Validasi dan normalisasi pengaturan cicilan daftar ulang pada form tahun ajaran.
+     */
+    private function validateCicilanSettings(Request $request, float $totalBiaya): array
+    {
+        $cicilanAktif = $request->boolean('cicilan_aktif');
+        $dpTipe = $request->input('dp_tipe', 'persen');
+
+        $rules = [
+            'jumlah_cicilan_maks' => ['required', 'integer', 'min:1', 'max:12'],
+            'dp_tipe'             => ['required', 'in:nominal,persen'],
+            'dp_nilai'            => [
+                'required',
+                'numeric',
+                'min:1',
+                function ($attribute, $value, $fail) use ($dpTipe, $totalBiaya, $cicilanAktif) {
+                    if (!$cicilanAktif) {
+                        return;
+                    }
+                    $num = (float) $value;
+                    if ($dpTipe === 'persen' && $num > 100) {
+                        $fail('Persentase uang muka (DP) harus antara 1% sampai 100%.');
+                    } elseif ($dpTipe === 'nominal' && $totalBiaya > 0 && $num > $totalBiaya) {
+                        $fail('Nominal DP tidak boleh melebihi total biaya daftar ulang (Rp ' . number_format($totalBiaya, 0, ',', '.') . ').');
+                    }
+                },
+            ],
+            'jatuh_tempo_hari' => ['nullable', 'integer', 'min:1', 'max:365'],
+            'catatan_cicilan'  => ['nullable', 'string', 'max:500'],
+        ];
+
+        $messages = [
+            'jumlah_cicilan_maks.min' => 'Jumlah cicilan maksimal minimal 1 termin.',
+            'jumlah_cicilan_maks.max' => 'Jumlah cicilan maksimal paling banyak 12 termin.',
+            'dp_nilai.min'            => 'Nilai uang muka (DP) minimal 1.',
+            'jatuh_tempo_hari.min'    => 'Jatuh tempo minimal 1 hari.',
+        ];
+
+        $validated = $request->validate($rules, $messages);
+
+        return [
+            'cicilan_aktif'       => $cicilanAktif,
+            'jumlah_cicilan_maks' => (int) $validated['jumlah_cicilan_maks'],
+            'dp_tipe'             => $validated['dp_tipe'],
+            'dp_nilai'            => (float) $validated['dp_nilai'],
+            'jatuh_tempo_hari'    => isset($validated['jatuh_tempo_hari']) ? (int) $validated['jatuh_tempo_hari'] : null,
+            'catatan_cicilan'     => $validated['catatan_cicilan'] ?? null,
+        ];
     }
 
     public function pengseleksi(Request $request)
@@ -310,6 +400,10 @@ class PengaturanController extends Controller
         $tahunAjarId = $tahunAjarBerlangsung ? $tahunAjarBerlangsung->id_tahun_ajaran : null;
 
         return DB::transaction(function () use ($tahunAjarId, $user) {
+            $tahunAjarLocked = $tahunAjarId
+                ? TahunAjaran::where('id_tahun_ajaran', $tahunAjarId)->lockForUpdate()->first()
+                : null;
+
             $casisList = CalonSiswa::layakSeleksi($tahunAjarId)
                 ->with(['pembayaran.seleksi'])
                 ->get();
@@ -329,6 +423,23 @@ class PengaturanController extends Controller
             $sudahDipublikasikan = $casisList->every(fn($c) => $c->pembayaran?->seleksi?->isDiumumkan());
             if ($sudahDipublikasikan) {
                 return redirect()->route('panitia.pengumuman.seleksi')->with('info', 'Hasil seleksi untuk tahun ajaran ini sudah dipublikasikan sebelumnya.');
+            }
+
+            // Cek kuota sebelum mempublikasikan seluruh batch
+            if ($tahunAjarLocked && $tahunAjarLocked->kuotaTerbatas()) {
+                $lulusBaruCount = $casisList->filter(function ($c) {
+                    $seleksi = $c->pembayaran?->seleksi;
+                    return $seleksi && in_array($seleksi->hasil_seleksi, ['Lulus', 'Lolos'], true) && $c->status_pendaftaran !== 'Diterima';
+                })->count();
+
+                $sisa = $tahunAjarLocked->sisaKuota();
+                if ($lulusBaruCount > $sisa) {
+                    if ($sisa === 0) {
+                        return redirect()->back()->with('error', "Kuota penerimaan sudah penuh ({$tahunAjarLocked->kuota} dari {$tahunAjarLocked->kuota} kursi). Tidak dapat menyatakan siswa lulus.");
+                    }
+                    $kelebihan = $lulusBaruCount - $sisa;
+                    return redirect()->back()->with('error', "Publikasi dibatalkan: jumlah siswa lulus ({$lulusBaruCount}) melebihi sisa kuota ({$sisa} kursi, kelebihan {$kelebihan} siswa).");
+                }
             }
 
             $panitia = $user->panitia ?? Panitia::where('id_user', $user->id_user ?? $user->getKey())->first();

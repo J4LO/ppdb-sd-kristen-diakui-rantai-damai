@@ -150,6 +150,16 @@ class VerifikasiDokumenService
         return DB::transaction(function () use ($casis, $statusBaru, $trimmedAlasan, $admin) {
             $statusLama = $casis->status_pendaftaran;
 
+            if ($statusBaru === 'Diterima' && $statusLama !== 'Diterima' && $casis->id_tahun_ajaran) {
+                $tahunAjar = \App\Models\TahunAjaran::where('id_tahun_ajaran', $casis->id_tahun_ajaran)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($tahunAjar && $tahunAjar->kuotaPenuh()) {
+                    throw new \RuntimeException("Kuota penerimaan sudah penuh ({$tahunAjar->kuota} dari {$tahunAjar->kuota} kursi). Tidak dapat menyatakan siswa lulus.");
+                }
+            }
+
             $casis->status_pendaftaran = $statusBaru;
             if ($statusBaru === 'Ditolak') {
                 $casis->catatan_pendaftaran = $trimmedAlasan;

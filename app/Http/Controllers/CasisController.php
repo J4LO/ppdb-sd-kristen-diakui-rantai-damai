@@ -257,22 +257,8 @@ class CasisController extends Controller
         $isArchived = !empty($archivedCasis);
 
         $tahunAjarBerlangsung = TahunAjaran::where('status', 'Berlangsung')->first();
-        $kuotaTersedia = false;
-        $pesanKuota = '';
-
-        if ($tahunAjarBerlangsung) {
-            $jumlahPendaftar = CalonSiswa::where('id_tahun_ajaran', $tahunAjarBerlangsung->id_tahun_ajaran)->count();
-
-            if ($jumlahPendaftar < $tahunAjarBerlangsung->kuota) {
-                $kuotaTersedia = true;
-                $sisaKuota = $tahunAjarBerlangsung->kuota - $jumlahPendaftar;
-                $pesanKuota = "Kuota tersisa: {$sisaKuota} dari {$tahunAjarBerlangsung->kuota}";
-            } else {
-                $pesanKuota = "Mohon maaf, kuota pendaftaran untuk tahun ajaran {$tahunAjarBerlangsung->tahun_ajaran} sudah penuh.";
-            }
-        } else {
-            $pesanKuota = "Tidak ada tahun ajaran yang sedang berlangsung saat ini.";
-        }
+        $kuotaTersedia = (bool) $tahunAjarBerlangsung;
+        $pesanKuota = $tahunAjarBerlangsung ? '' : 'Tidak ada tahun ajaran yang sedang berlangsung saat ini.';
 
         return view('casis.data', compact('user', 'kuotaTersedia', 'pesanKuota', 'archivedCasis', 'isArchived'));
     }
@@ -314,14 +300,6 @@ class CasisController extends Controller
                     throw ValidationException::withMessages([
                         'pendaftaran' => 'Data pendaftaran dan berkas persyaratan telah terverifikasi/lunas dan terkunci. Perubahan tidak dapat dilakukan melalui formulir ini. Silakan hubungi panitia PPDB.',
                     ]);
-                }
-            }
-
-            // Memeriksa kuota jika pendaftaran baru
-            if (!$existingCasis) {
-                $jumlahPendaftar = CalonSiswa::where('id_tahun_ajaran', $tahunAjarBerlangsung->id_tahun_ajaran)->count();
-                if ($jumlahPendaftar >= $tahunAjarBerlangsung->kuota) {
-                    throw new \Exception('Mohon maaf, kuota pendaftaran untuk tahun ajaran ini sudah penuh.');
                 }
             }
 
@@ -367,6 +345,16 @@ class CasisController extends Controller
                 'jml_saudara.required' => 'Jumlah saudara wajib diisi.',
                 'alamat.required' => 'Alamat lengkap wajib diisi.',
                 'no_hp.required' => 'Nomor HP / WhatsApp wajib diisi.',
+                'akte.uploaded' => 'File Akta Kelahiran gagal diunggah. Pastikan ukuran file maksimal 2 MB dengan format PDF.',
+                'kk.uploaded'   => 'File Kartu Keluarga (KK) gagal diunggah. Pastikan ukuran file maksimal 2 MB dengan format PDF.',
+                'foto.uploaded' => 'File Pas Foto gagal diunggah. Pastikan ukuran file maksimal 2 MB dengan format JPG, JPEG, atau PNG.',
+                'kps.uploaded'  => 'File Kartu KPS / KIP gagal diunggah. Pastikan ukuran file maksimal 2 MB dengan format PDF.',
+                'uploaded'      => 'File :attribute gagal diunggah. Pastikan ukuran tidak melebihi batas unggah server dan coba lagi.',
+            ], [
+                'akte' => 'Akta Kelahiran',
+                'kk'   => 'Kartu Keluarga (KK)',
+                'foto' => 'Pas Foto Calon Siswa',
+                'kps'  => 'Kartu KPS / KIP',
             ]);
 
             // Format data calon siswa untuk tb_calon_siswa
@@ -471,8 +459,7 @@ class CasisController extends Controller
             DB::rollBack();
             return redirect()->back()
                 ->withErrors($e->errors())
-                ->withInput()
-                ->with('error', 'Terjadi kesalahan pada input data. Silakan periksa kembali.');
+                ->withInput();
         } catch (ModelNotFoundException $e) {
             DB::rollBack();
             Log::error('Tahun ajaran tidak ditemukan: ' . $e->getMessage());

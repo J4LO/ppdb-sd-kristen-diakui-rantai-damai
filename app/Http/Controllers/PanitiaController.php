@@ -259,18 +259,36 @@ class PanitiaController extends Controller
         $panitia = Auth::user()?->panitia ?? Panitia::first();
         $idPanitia = $panitia ? $panitia->id_panitia : null;
 
-        Seleksi::updateOrCreate(
-            ['id_pembayaran' => $pembayaran->id_pembayaran],
-            [
-                'id_panitia' => $idPanitia,
-                'tgl_seleksi' => $validatedData['tgl_seleksi'],
-                'nilai_baca' => $nilaiBaca,
-                'nilai_tulis' => $nilaiTulis,
-                'nilai_hitung' => $nilaiHitung,
-                'total_nilai' => $totalNilai,
-                'hasil_seleksi' => $hasilSeleksi,
-            ]
-        );
+        $errorMsg = DB::transaction(function () use ($casis, $pembayaran, $idPanitia, $validatedData, $nilaiBaca, $nilaiTulis, $nilaiHitung, $totalNilai, $hasilSeleksi) {
+            if ($hasilSeleksi === 'Lulus' && $casis->id_tahun_ajaran && $casis->status_pendaftaran !== 'Diterima') {
+                $tahunAjar = TahunAjaran::where('id_tahun_ajaran', $casis->id_tahun_ajaran)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($tahunAjar && $tahunAjar->kuotaPenuh()) {
+                    return "Kuota penerimaan sudah penuh ({$tahunAjar->kuota} dari {$tahunAjar->kuota} kursi). Tidak dapat menyatakan siswa lulus.";
+                }
+            }
+
+            Seleksi::updateOrCreate(
+                ['id_pembayaran' => $pembayaran->id_pembayaran],
+                [
+                    'id_panitia' => $idPanitia,
+                    'tgl_seleksi' => $validatedData['tgl_seleksi'],
+                    'nilai_baca' => $nilaiBaca,
+                    'nilai_tulis' => $nilaiTulis,
+                    'nilai_hitung' => $nilaiHitung,
+                    'total_nilai' => $totalNilai,
+                    'hasil_seleksi' => $hasilSeleksi,
+                ]
+            );
+
+            return null;
+        });
+
+        if ($errorMsg) {
+            return redirect()->back()->with('error', $errorMsg);
+        }
 
         // Catatan: status_pendaftaran siswa TIDAK diubah di sini agar belum bocor sebelum pengumuman resmi dipublikasikan
 

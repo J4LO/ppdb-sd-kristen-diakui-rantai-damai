@@ -93,27 +93,8 @@
         </div>
     </div>
 
-    {{-- 2. Flash Messages & Error Handling --}}
-    @if(session('error'))
-        <div class="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-medium shadow-xs" role="alert">
-            <i class="fas fa-exclamation-circle text-rose-600 text-base shrink-0"></i>
-            <p>{{ session('error') }}</p>
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="bg-rose-50 border border-rose-200 text-rose-800 p-4 rounded-2xl shadow-xs space-y-2" role="alert">
-            <div class="flex items-center gap-2 font-bold text-rose-900 text-sm">
-                <i class="fas fa-exclamation-triangle text-rose-600"></i>
-                <span>Harap periksa kembali beberapa inputan berikut:</span>
-            </div>
-            <ul class="list-disc list-inside text-xs pl-4 space-y-1 text-rose-700">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    {{-- 2. Ringkasan Error Validasi (Flash session ditangani oleh layout/alert.blade.php) --}}
+    <x-validation-summary title="Harap periksa kembali beberapa inputan berikut:" />
 
     {{-- 3. Form Utama Pendaftaran --}}
     <form id="form-tambah-siswa" method="POST" action="{{ route('prosespendaftaran') }}" class="space-y-6">

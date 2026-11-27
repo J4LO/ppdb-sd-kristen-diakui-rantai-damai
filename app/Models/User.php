@@ -54,6 +54,19 @@ class User extends Authenticatable
         $this->attributes['nama'] = $value;
     }
 
+    /**
+     * Kembalikan URL dashboard sesuai role pengguna.
+     */
+    public function dashboardUrl(): string
+    {
+        return match ($this->role) {
+            'Admin', 'Kepala Sekolah' => '/admin/dashboard',
+            'Panitia' => '/beranda/panitia',
+            'Orang Tua', 'Calon Siswa' => '/beranda/casis',
+            default => '/',
+        };
+    }
+
     public function panitia()
     {
         return $this->hasOne(panitia::class, 'id_user', 'id_user');

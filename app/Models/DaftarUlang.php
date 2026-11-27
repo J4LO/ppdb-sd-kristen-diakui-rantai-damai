@@ -48,6 +48,12 @@ class DaftarUlang extends Model
             ->latestOfMany('id_bayar_daftar_ulang');
     }
 
+    public function cicilanDaftarUlang()
+    {
+        return $this->hasMany(CicilanDaftarUlang::class, 'id_daftar_ulang', 'id_daftar_ulang')
+            ->orderBy('urutan');
+    }
+
     // Helper untuk mengambil data calon siswa melalui seleksi
     public function getCalonSiswaAttribute()
     {

@@ -450,19 +450,6 @@
      }"
      @keydown.escape.window="if (openModalEdit) closeModalEdit(); if (openModalPassword) closeModalPassword();">
 
-    {{-- Alert Sukses --}}
-    @if(session('success'))
-        <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-3 text-emerald-800 text-sm font-medium shadow-xs" role="status" aria-live="polite">
-            <div class="flex items-center gap-3">
-                <i class="fas fa-check-circle text-emerald-600 text-base shrink-0" aria-hidden="true"></i>
-                <span>{{ session('success') }}</span>
-            </div>
-            <button type="button" @click="$el.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 p-1 rounded-md" aria-label="Tutup pemberitahuan">
-                <i class="fas fa-times" aria-hidden="true"></i>
-            </button>
-        </div>
-    @endif
-
     {{-- Page Header --}}
     <div class="mb-6">
         <h1 class="text-2xl md:text-3xl text-slate-800 font-bold font-heading">

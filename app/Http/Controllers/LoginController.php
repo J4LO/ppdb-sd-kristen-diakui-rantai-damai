@@ -6,115 +6,194 @@ use App\Models\User;
 use App\Models\TahunAjaran;
 use App\Models\CalonSiswa;
 use App\Models\panitia;
+use App\Rules\TurnstileRule;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 
 class LoginController extends Controller
 {
     public function registrasi(Request $request)
     {
-        if ($request->input('captcha_failed')) {
-            return response()->json([
-                'message' => 'Verifikasi Captcha gagal. Silakan coba lagi.'
-            ]);
+        if ($request->filled('website_url')) {
+            return redirect('/')
+                ->withErrors(['honeypot' => 'Permintaan tidak dapat diproses. Silakan coba lagi.'], 'register')
+                ->withInput($request->except('password', 'password_confirmation', 'cf-turnstile-response', 'website_url'))
+                ->with('register_modal', true);
         }
 
-        $tahunAjarBerlangsung = TahunAjaran::where('status', 'Berlangsung')->first();
-
-        if (!$tahunAjarBerlangsung) {
-            return redirect()->back()->with('error', 'Pendaftaran Siswa Baru Telah Ditutup');
+        $throttleKey = 'register:' . $request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return redirect('/')
+                ->withErrors(['rate_limit' => "Terlalu banyak percobaan, coba lagi dalam {$seconds} detik."], 'register')
+                ->withInput($request->except('password', 'password_confirmation', 'cf-turnstile-response', 'website_url'))
+                ->with('register_modal', true);
         }
 
-        $validator = Validator::make($request->all(), [
+        RateLimiter::hit($throttleKey, 60);
+
+        $baseValidator = Validator::make($request->all(), [
             'name'     => 'required|string|max:225',
-            'username' => 'nullable|string|max:50|unique:tb_users,username|regex:/^[a-zA-Z0-9_.-]+$/',
-            'email'    => 'required|email|max:225|unique:tb_users,email',
-            'password' => 'required|min:6',
+            'username' => 'nullable|string|max:50|regex:/^[a-zA-Z0-9_.-]+$/',
+            'email'    => 'required|email|max:225',
+            'password' => 'required|string|min:8|confirmed',
+            'cf-turnstile-response' => ['required', 'string', new TurnstileRule()],
         ], [
-            'name.required'   => 'Nama lengkap casis wajib diisi.',
+            'name.required'      => 'Nama lengkap calon siswa wajib diisi.',
+            'username.regex'     => 'Username hanya boleh berupa kombinasi huruf, angka, strip (-), titik (.), atau underscore (_).',
+            'email.required'     => 'Email aktif wajib diisi.',
+            'email.email'        => 'Format email tidak valid.',
+            'password.required'  => 'Password wajib diisi.',
+            'password.min'       => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'cf-turnstile-response.required' => 'Verifikasi keamanan gagal, silakan coba lagi.',
+        ]);
+
+        if ($baseValidator->fails()) {
+            return redirect('/')
+                ->withErrors($baseValidator, 'register')
+                ->withInput($request->except('password', 'password_confirmation', 'cf-turnstile-response', 'website_url'))
+                ->with('register_modal', true);
+        }
+
+        // Validasi keunikan database hanya dijalankan setelah Turnstile terverifikasi
+        $uniqueValidator = Validator::make($request->all(), [
+            'username' => 'nullable|unique:tb_users,username',
+            'email'    => 'unique:tb_users,email',
+        ], [
             'username.unique' => 'Username ini sudah digunakan, silakan gunakan username lain.',
-            'username.regex'  => 'Username hanya boleh berupa kombinasi huruf, angka, strip (-), titik (.), atau underscore (_).',
-            'email.required'  => 'Email aktif wajib diisi.',
-            'email.email'     => 'Format email tidak valid.',
             'email.unique'    => 'Email ini sudah terdaftar dalam sistem.',
-            'password.required' => 'Password wajib diisi.',
-            'password.min'    => 'Password minimal 6 karakter.',
         ]);
 
-        if ($validator->fails()) {
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput($request->except('password'));
+        if ($uniqueValidator->fails()) {
+            return redirect('/')
+                ->withErrors($uniqueValidator, 'register')
+                ->withInput($request->except('password', 'password_confirmation', 'cf-turnstile-response', 'website_url'))
+                ->with('register_modal', true);
         }
 
-        $name = $request->input('name');
-        $email = $request->input('email');
-        $customUsername = trim($request->input('username', ''));
+        $user = null;
 
-        // Jika username diisi manual, gunakan username tersebut; jika tidak, buatkan otomatis dari email
-        if (!empty($customUsername)) {
-            $username = $customUsername;
-        } else {
-            $baseUsername = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', explode('@', $email)[0]));
-            $username = $baseUsername ?: 'user_' . time();
-            $counter = 1;
-            while (User::where('username', $username)->exists()) {
-                $username = $baseUsername . $counter++;
+        try {
+            $tahunAjarBerlangsung = TahunAjaran::where('status', 'Berlangsung')->first();
+
+            if (!$tahunAjarBerlangsung) {
+                return redirect('/')
+                    ->withInput($request->except('password', 'password_confirmation', 'captcha'))
+                    ->withErrors(['system' => 'Pendaftaran Siswa Baru saat ini sedang ditutup.'], 'register')
+                    ->with('register_modal', true);
             }
+
+            $name = trim($request->input('name'));
+            $email = trim($request->input('email'));
+            $customUsername = trim($request->input('username', ''));
+
+            DB::beginTransaction();
+
+            // Jika username diisi manual, gunakan username tersebut; jika tidak, buatkan otomatis dari email
+            if (!empty($customUsername)) {
+                $username = $customUsername;
+            } else {
+                $baseUsername = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', explode('@', $email)[0]));
+                $username = $baseUsername ?: 'user_' . time();
+                $counter = 1;
+                while (User::where('username', $username)->exists()) {
+                    $username = $baseUsername . $counter++;
+                }
+            }
+
+            // Simpan data user dengan role 'Orang Tua'
+            $user = User::create([
+                'nama'     => $name,
+                'username' => $username,
+                'email'    => $email,
+                'password' => Hash::make($request->input('password')),
+                'role'     => 'Orang Tua',
+            ]);
+
+            DB::commit();
+
+            // Buat session autentikasi dan regenerasi session untuk mencegah session fixation
+            Auth::login($user);
+            $request->session()->regenerate();
+            $request->session()->put('user', $user);
+
+            if (!Auth::check()) {
+                throw new \RuntimeException('Session autentikasi gagal dibuat setelah registrasi.');
+            }
+
+            return redirect('/beranda/casis')
+                ->with('success', 'Registrasi berhasil! Selamat datang, ' . $user->nama . '. Silakan lengkapi formulir pendaftaran Anda.');
+        } catch (QueryException $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            Log::error('Database error saat registrasi: ' . $e->getMessage());
+
+            return redirect('/')
+                ->withInput($request->except('password', 'password_confirmation', 'captcha'))
+                ->withErrors(['system' => 'Gagal terhubung ke database atau menyimpan data. Silakan coba beberapa saat lagi.'], 'register')
+                ->with('register_modal', true);
+        } catch (\Throwable $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            Log::error('Error saat registrasi: ' . $e->getMessage());
+
+            // Jika akun terlanjur dibuat tetapi pembuatan session gagal, arahkan ke login modal
+            if ($user && !Auth::check()) {
+                return redirect('/')
+                    ->with('login_info', 'Akun berhasil dibuat, namun sesi otomatis gagal dibuat. Silakan masuk secara manual.')
+                    ->with('login_modal', true);
+            }
+
+            return redirect('/')
+                ->withInput($request->except('password', 'password_confirmation', 'captcha'))
+                ->withErrors(['system' => 'Registrasi gagal diproses. Silakan coba lagi.'], 'register')
+                ->with('register_modal', true);
         }
-
-        // Simpan data user dengan role 'Orang Tua'
-        $user = User::create([
-            'nama' => $name,
-            'username' => $username,
-            'email' => $email,
-            'password' => Hash::make($request->input('password')),
-            'role' => 'Orang Tua',
-        ]);
-
-        return redirect('/')->with('success', 'Registrasi berhasil! Silakan login untuk melanjutkan pendaftaran.');
     }
 
     public function loginproses(Request $request)
     {
+        if ($request->filled('website_url')) {
+            return redirect('/')
+                ->withErrors(['honeypot' => 'Permintaan tidak dapat diproses. Silakan coba lagi.'], 'login')
+                ->withInput($request->except('password', 'cf-turnstile-response', 'website_url'))
+                ->with('login_modal', true);
+        }
+
+        $throttleKey = 'login:' . strtolower(trim((string) $request->input('email'))) . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return redirect('/')
+                ->withErrors(['rate_limit' => "Terlalu banyak percobaan, coba lagi dalam {$seconds} detik."], 'login')
+                ->withInput($request->except('password', 'cf-turnstile-response', 'website_url'))
+                ->with('login_modal', true);
+        }
+
         $validator = Validator::make($request->all(), [
             'email' => 'required',
             'password' => 'required',
-            'captcha' => 'required|numeric',
+            'cf-turnstile-response' => ['required', 'string', new TurnstileRule()],
+        ], [
+            'email.required'    => 'Email / Username wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
+            'cf-turnstile-response.required' => 'Verifikasi keamanan gagal, silakan coba lagi.',
         ]);
 
-        $validator->after(function ($validator) use ($request) {
-            $num1 = intval($request->input('num1'));
-            $num2 = intval($request->input('num2'));
-            $captcha = intval($request->input('captcha'));
-
-            if ($captcha !== ($num1 + $num2)) {
-                $validator->errors()->add('captcha', 'Jawaban Captcha salah. Silakan coba lagi.');
-            }
-        });
-
         if ($validator->fails()) {
-            $errors = $validator->errors();
-            $errorMessages = [];
-
-            if ($errors->has('email')) {
-                $errorMessages[] = 'Email / Username wajib diisi.';
-            }
-            if ($errors->has('password')) {
-                $errorMessages[] = 'Password harus diisi.';
-            }
-            if ($errors->has('captcha')) {
-                $errorMessages[] = $errors->first('captcha');
-            }
-
-            $errorMessage = implode(' ', $errorMessages);
-
+            RateLimiter::hit($throttleKey, 60);
             return redirect('/')
-                ->withErrors($validator)
-                ->withInput($request->except('password'))
-                ->with('error', $errorMessage ?: 'Mohon isi semua field dengan benar.');
+                ->withErrors($validator, 'login')
+                ->withInput($request->except('password', 'cf-turnstile-response', 'website_url'))
+                ->with('login_modal', true);
         }
 
         // Mendukung login via Email maupun Username
@@ -128,31 +207,31 @@ class LoginController extends Controller
 
         // Attempt login
         if (Auth::attempt($credentials)) {
+            RateLimiter::clear($throttleKey);
             $user = Auth::user();
 
             // Simpan objek user di session
             $request->session()->put('user', $user);
 
             // Redirect berdasarkan role pengguna
-            switch ($user->role) {
-                case 'Admin':
-                case 'Kepala Sekolah':
-                    return redirect('/admin/dashboard')->with('success', 'Selamat datang, ' . ($user->nama ?: $user->name));
-                case 'Panitia':
-                    return redirect('/beranda/panitia')->with('success', 'Selamat datang, ' . ($user->nama ?: $user->name));
-                case 'Orang Tua':
-                case 'Calon Siswa':
-                    return redirect('/beranda/casis')->with('success', 'Selamat datang, ' . ($user->nama ?: $user->name));
-                default:
-                    Auth::logout();
-                    return redirect('/')->with('error', 'Akses ditolak. Hubungi administrator untuk informasi lebih lanjut.');
+            $dashboardUrl = $user->dashboardUrl();
+            if ($dashboardUrl === '/') {
+                Auth::logout();
+                return redirect('/')
+                    ->withErrors(['auth' => 'Akses ditolak. Hubungi administrator untuk informasi lebih lanjut.'], 'login')
+                    ->with('login_modal', true);
             }
+
+            return redirect($dashboardUrl)->with('success', 'Selamat datang, ' . ($user->nama ?: $user->name));
         }
 
-        // Login gagal
+        RateLimiter::hit($throttleKey, 60);
+
+        // Login gagal — kirim satu sumber error ke named bag 'login'
         return redirect('/')
-            ->withInput($request->except('password'))
-            ->with('error', 'Email/Username atau password salah. Silakan coba lagi.');
+            ->withInput($request->except('password', 'cf-turnstile-response', 'website_url'))
+            ->withErrors(['auth' => 'Email/Username atau password salah. Silakan coba lagi.'], 'login')
+            ->with('login_modal', true);
     }
 
     public function resetPasswordPublic(Request $request)

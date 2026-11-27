@@ -2,15 +2,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center">
             {{-- Logo --}}
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 flex items-center justify-center shrink-0">
-                    <img src="{{ asset('images/logo-sd-kristen-diakui-rantai-damai.png') }}" alt="Logo SD Kristen" class="w-full h-full object-contain drop-shadow-sm">
-                </div>
-                <div>
-                    <h1 :class="scrolled ? 'text-green-800' : 'text-white'" class="font-heading font-bold text-lg leading-tight transition-colors">SD Kristen</h1>
-                    <p :class="scrolled ? 'text-green-600' : 'text-green-200'" class="text-xs font-medium transition-colors">Diakui Rantai Damai</p>
-                </div>
-            </div>
+            <x-brand-logo variant="navbar" />
 
             {{-- Desktop Menu --}}
             <div class="hidden md:flex items-center space-x-8">
@@ -21,9 +13,24 @@
             </div>
 
             {{-- Auth Buttons (Desktop) --}}
-            <div class="hidden md:flex items-center space-x-4">
-                <button @click="loginModalOpen = true" :class="scrolled ? 'text-green-700 hover:bg-green-50' : 'text-white hover:bg-white/10'" class="px-4 py-2 font-medium text-sm rounded-lg transition-colors">Masuk</button>
-                <button @click="registerModalOpen = true" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2 rounded-lg font-medium text-sm shadow-sm hover:shadow-md transition-all">Daftar Sekarang</button>
+            <div class="hidden md:flex items-center space-x-3">
+                @auth
+                    <span :class="scrolled ? 'text-slate-700' : 'text-white/90'" class="hidden xl:inline-block max-w-[150px] truncate text-sm font-medium">
+                        {{ auth()->user()->nama ?: auth()->user()->name }}
+                    </span>
+                    <a href="{{ auth()->user()->dashboardUrl() }}" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2 rounded-lg font-medium text-sm shadow-sm hover:shadow-md transition-all">
+                        Ke Dashboard
+                    </a>
+                    <form action="{{ route('logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" :class="scrolled ? 'text-green-700 hover:bg-green-50' : 'text-white hover:bg-white/10'" class="px-4 py-2 font-medium text-sm rounded-lg transition-colors cursor-pointer">
+                            Keluar
+                        </button>
+                    </form>
+                @else
+                    <button @click="loginModalOpen = true" :class="scrolled ? 'text-green-700 hover:bg-green-50' : 'text-white hover:bg-white/10'" class="px-4 py-2 font-medium text-sm rounded-lg transition-colors">Masuk</button>
+                    <button @click="registerModalOpen = true" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2 rounded-lg font-medium text-sm shadow-sm hover:shadow-md transition-all">Daftar Sekarang</button>
+                @endauth
             </div>
 
             {{-- Mobile Menu Button --}}
@@ -52,8 +59,20 @@
             <a href="#contact" @click="mobileMenuOpen = false" class="block px-3 py-3 text-base font-medium text-slate-700 hover:text-green-700 hover:bg-green-50 rounded-md">Kontak</a>
             
             <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col gap-3 px-3">
-                <button @click="mobileMenuOpen = false; loginModalOpen = true" class="w-full border border-green-600 text-green-700 px-4 py-2.5 rounded-lg font-medium text-center">Masuk</button>
-                <button @click="mobileMenuOpen = false; registerModalOpen = true" class="w-full bg-green-600 text-white px-4 py-2.5 rounded-lg font-medium text-center shadow-sm">Daftar Sekarang</button>
+                @auth
+                    <a href="{{ auth()->user()->dashboardUrl() }}" @click="mobileMenuOpen = false" class="w-full bg-amber-500 hover:bg-amber-600 text-white px-4 py-2.5 rounded-lg font-medium text-center shadow-sm">
+                        Ke Dashboard
+                    </a>
+                    <form action="{{ route('logout') }}" method="POST" class="w-full">
+                        @csrf
+                        <button type="submit" class="w-full border border-green-600 text-green-700 px-4 py-2.5 rounded-lg font-medium text-center">
+                            Keluar
+                        </button>
+                    </form>
+                @else
+                    <button @click="mobileMenuOpen = false; loginModalOpen = true" class="w-full border border-green-600 text-green-700 px-4 py-2.5 rounded-lg font-medium text-center">Masuk</button>
+                    <button @click="mobileMenuOpen = false; registerModalOpen = true" class="w-full bg-green-600 text-white px-4 py-2.5 rounded-lg font-medium text-center shadow-sm">Daftar Sekarang</button>
+                @endauth
             </div>
         </div>
     </div>

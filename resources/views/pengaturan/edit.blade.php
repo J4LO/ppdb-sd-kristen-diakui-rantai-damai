@@ -186,6 +186,9 @@
                     </div>
                 </div>
 
+                {{-- Pengaturan Cicilan Daftar Ulang --}}
+                @include('pengaturan._cicilan_form')
+
                 {{-- Status --}}
                 <div class="md:col-span-2">
                     <label for="status" class="block text-sm font-semibold text-slate-700 mb-2">

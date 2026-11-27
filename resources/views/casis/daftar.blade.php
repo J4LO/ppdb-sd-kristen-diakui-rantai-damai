@@ -12,16 +12,7 @@
         <p class="text-slate-500 text-sm mt-1">Mohon isi data calon siswa dan informasi orang tua/wali dengan lengkap dan benar.</p>
     </div>
 
-    @if ($errors->any())
-    <div class="bg-red-50 border border-red-200 text-red-800 px-6 py-4 rounded-2xl">
-        <h4 class="text-sm font-bold text-red-800 mb-1">Mohon periksa kembali input Anda:</h4>
-        <ul class="list-disc pl-5 text-xs text-red-700 space-y-1">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-    @endif
+    <x-validation-summary />
 
     @php
         $casis = $user->calonSiswa ?? $user->casis;
@@ -294,8 +285,11 @@
                         @if($isAkteValid)
                             <p class="text-xs text-slate-500 my-2">Berkas telah diverifikasi dan disetujui. Berkas terkunci dan tidak dapat diubah.</p>
                         @else
-                            <p class="text-xs text-slate-500 mb-3">Format PDF, maksimal 5 MB. Foto dokumen dengan aplikasi pemindai lalu simpan sebagai PDF.</p>
+                            <p class="text-xs text-slate-500 mb-3">Format PDF, maksimal 2 MB. Foto dokumen dengan aplikasi pemindai lalu simpan sebagai PDF.</p>
                             <input type="file" name="akte" id="akte" accept="application/pdf" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 cursor-pointer">
+                            @error('akte')
+                                <p class="text-xs font-medium text-rose-600 mt-1.5" role="alert">{{ $message }} <span class="font-semibold">Pilih ulang file.</span></p>
+                            @enderror
                         @endif
                     </div>
                     @if ($akteDoc)
@@ -340,8 +334,11 @@
                         @if($isKkValid)
                             <p class="text-xs text-slate-500 my-2">Berkas telah diverifikasi dan disetujui. Berkas terkunci dan tidak dapat diubah.</p>
                         @else
-                            <p class="text-xs text-slate-500 mb-3">Format PDF, maksimal 5 MB. Foto dokumen dengan aplikasi pemindai lalu simpan sebagai PDF.</p>
+                            <p class="text-xs text-slate-500 mb-3">Format PDF, maksimal 2 MB. Foto dokumen dengan aplikasi pemindai lalu simpan sebagai PDF.</p>
                             <input type="file" name="kk" id="kk" accept="application/pdf" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 cursor-pointer">
+                            @error('kk')
+                                <p class="text-xs font-medium text-rose-600 mt-1.5" role="alert">{{ $message }} <span class="font-semibold">Pilih ulang file.</span></p>
+                            @enderror
                         @endif
                     </div>
                     @if ($kkDoc)
@@ -388,6 +385,9 @@
                         @else
                             <p class="text-xs text-slate-500 mb-3">Format JPG, JPEG, atau PNG, maksimal 2 MB. Pas foto formal calon siswa.</p>
                             <input type="file" name="foto" id="foto" accept="image/jpeg,image/png" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 cursor-pointer">
+                            @error('foto')
+                                <p class="text-xs font-medium text-rose-600 mt-1.5" role="alert">{{ $message }} <span class="font-semibold">Pilih ulang file.</span></p>
+                            @enderror
                         @endif
                     </div>
                     @if ($fotoDoc)
@@ -434,8 +434,11 @@
                         @if($isKpsValid)
                             <p class="text-xs text-slate-500 my-2">Berkas telah diverifikasi dan disetujui. Berkas terkunci dan tidak dapat diubah.</p>
                         @else
-                            <p class="text-xs text-slate-500 mb-3">Format PDF, maksimal 5 MB. Unggah jika calon siswa memiliki KPS, KIP, atau PKH.</p>
+                            <p class="text-xs text-slate-500 mb-3">Format PDF, maksimal 2 MB. Unggah jika calon siswa memiliki KPS, KIP, atau PKH.</p>
                             <input type="file" name="kps" id="kps" accept="application/pdf" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 cursor-pointer">
+                            @error('kps')
+                                <p class="text-xs font-medium text-rose-600 mt-1.5" role="alert">{{ $message }} <span class="font-semibold">Pilih ulang file.</span></p>
+                            @enderror
                         @endif
                     </div>
                     @if ($kpsDoc)
