@@ -26,19 +26,11 @@
         box-shadow: none !important;
     }
 
-    /* Scroll horizontal tabel: pada >= 1100px tabel muat tanpa scrollbar */
-    @media (min-width: 1100px) {
-        .pay-table-scroll {
-            overflow-x: visible !important;
-            overflow-y: visible !important;
-        }
-    }
-    @media (max-width: 1099.98px) {
-        .pay-table-scroll {
-            overflow-x: auto;
-            overflow-y: visible;
-            -webkit-overflow-scrolling: touch;
-        }
+    /* Scroll horizontal tabel selalu tersedia jika kontainer lebih sempit dari lebar tabel */
+    .pay-table-scroll {
+        overflow-x: auto;
+        overflow-y: visible;
+        -webkit-overflow-scrolling: touch;
     }
 
     /* Grid Filter yang selalu tampil di Desktop dan dapat dilipat di Mobile - Selaras dengan Menu Calon Siswa */
@@ -74,18 +66,6 @@
     @media (min-width: 900px) {
         .pay-table-view { display: block !important; }
         .pay-cards-view { display: none !important; }
-    }
-
-    /* Responsif Kolom Order ID: >= 1440px kolom sendiri, < 1440px di bawah Calon Siswa */
-    @media (min-width: 1440px) {
-        .pay-order-col { display: table-cell !important; }
-        col.pay-order-col { display: table-column !important; }
-        .pay-order-inline { display: none !important; }
-    }
-    @media (max-width: 1439.98px) {
-        .pay-order-col { display: none !important; }
-        col.pay-order-col { display: none !important; }
-        .pay-order-inline { display: flex !important; }
     }
 
     /* Prefer reduced motion */
@@ -393,33 +373,22 @@
     @endif
 
     {{-- Wadah Tabel Pembayaran --}}
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
 
         {{-- DESKTOP & TABLET TABLE (>= 900px) --}}
         <div class="pay-table-view pay-table-scroll">
-            <table class="w-full text-sm text-left text-slate-700 border-collapse table-auto">
-                <colgroup>
-                    <col style="width: 48px; min-width: 48px;">
-                    <col style="width: 15%; min-width: 125px;">
-                    <col style="width: 18%; min-width: 135px;">
-                    <col class="pay-order-col" style="width: 13%; min-width: 120px;">
-                    <col style="width: 15%; min-width: 135px;">
-                    <col style="width: 12%; min-width: 110px;">
-                    <col style="width: 11%; min-width: 105px;">
-                    <col style="width: 11%; min-width: 115px;">
-                    <col style="width: 120px; min-width: 120px;">
-                </colgroup>
-                <thead class="text-xs text-slate-600 uppercase bg-slate-50 border-b border-slate-200">
+            <table class="w-full text-left text-sm text-slate-700">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     <tr>
-                        <th scope="col" class="w-[48px] pl-3 pr-1 py-3.5 font-bold text-center text-slate-600" style="text-align: center !important;">NO</th>
-                        <th scope="col" class="px-3 py-3.5 font-bold text-left text-slate-700 whitespace-nowrap">NO. REGISTRASI</th>
-                        <th scope="col" class="px-3 py-3.5 font-bold text-left text-slate-700">CALON SISWA</th>
-                        <th scope="col" class="pay-order-col px-3 py-3.5 font-bold text-left text-slate-700 whitespace-nowrap">ORDER ID</th>
-                        <th scope="col" class="px-3 py-3.5 font-bold text-left text-slate-700 whitespace-nowrap">WAKTU BAYAR</th>
-                        <th scope="col" class="px-3 py-3.5 font-bold text-left text-slate-700 whitespace-nowrap">METODE</th>
-                        <th scope="col" class="px-3 py-3.5 font-bold text-right text-slate-700 whitespace-nowrap">NOMINAL</th>
-                        <th scope="col" class="px-3 py-3.5 font-bold text-center text-slate-700 whitespace-nowrap" style="text-align: center !important;">STATUS</th>
-                        <th scope="col" class="px-3 pr-4 py-3.5 font-bold text-center text-slate-700 whitespace-nowrap" style="text-align: center !important;">AKSI</th>
+                        <th scope="col" class="w-10 px-2.5 py-3.5 font-bold text-center text-slate-600" style="text-align: center !important;">No</th>
+                        <th scope="col" class="px-2.5 xl:px-3 py-3.5 font-bold text-center text-slate-700 whitespace-nowrap" style="text-align: center !important;">No Registrasi</th>
+                        <th scope="col" class="px-2.5 xl:px-3 py-3.5 font-bold text-center text-slate-700 whitespace-nowrap" style="text-align: center !important;">Calon Siswa</th>
+                        <th scope="col" class="px-2.5 xl:px-3 py-3.5 font-bold text-center text-slate-700 whitespace-nowrap" style="text-align: center !important;">Order ID</th>
+                        <th scope="col" class="px-2.5 xl:px-3 py-3.5 font-bold text-center text-slate-700 whitespace-nowrap" style="text-align: center !important;">Waktu Bayar</th>
+                        <th scope="col" class="px-2.5 xl:px-3 py-3.5 font-bold text-center text-slate-700 whitespace-nowrap" style="text-align: center !important;">Metode</th>
+                        <th scope="col" class="px-2.5 xl:px-3 py-3.5 font-bold text-center text-slate-700 whitespace-nowrap" style="text-align: center !important;">Nominal</th>
+                        <th scope="col" class="w-28 px-2.5 py-3.5 font-bold text-center text-slate-700 whitespace-nowrap" style="text-align: center !important;">Status</th>
+                        <th scope="col" class="w-28 px-2.5 pr-4 py-3.5 text-center font-bold text-slate-700 whitespace-nowrap" style="text-align: center !important;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -438,22 +407,27 @@
                         // Pemetaan Istilah Status Tampilan
                         if ($isLunas) {
                             $statusLabel = 'Lunas';
-                            $statusClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                            $statusTableLabel = 'Lunas';
+                            $statusClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
                             $statusIcon = 'fa-check-circle text-emerald-600';
                         } elseif ($isMenunggu) {
                             $statusLabel = 'Menunggu Pembayaran';
-                            $statusClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                            $statusTableLabel = 'Menunggu';
+                            $statusClass = 'bg-amber-100 text-amber-800 border-amber-200';
                             $statusIcon = 'fa-clock text-amber-600';
                         } elseif ($isKadaluarsa) {
                             $statusLabel = 'Kedaluwarsa';
+                            $statusTableLabel = 'Kedaluwarsa';
                             $statusClass = 'bg-slate-100 text-slate-700 border-slate-200';
                             $statusIcon = 'fa-hourglass-end text-slate-500';
                         } elseif ($isGagal) {
                             $statusLabel = 'Gagal';
-                            $statusClass = 'bg-rose-50 text-rose-800 border-rose-200';
+                            $statusTableLabel = 'Gagal';
+                            $statusClass = 'bg-rose-100 text-rose-800 border-rose-200';
                             $statusIcon = 'fa-times-circle text-rose-600';
                         } else {
                             $statusLabel = $rawStatus ?: 'Pending';
+                            $statusTableLabel = $statusLabel;
                             $statusClass = 'bg-slate-100 text-slate-700 border-slate-200';
                             $statusIcon = 'fa-info-circle text-slate-500';
                         }
@@ -464,12 +438,21 @@
                         $isPerluPerhatian = $isMenungguOver24h || $isGagal;
 
                         // Waktu Bayar vs Waktu Dibuat
-                        // Format: "31 Okt 2026, 13.38 WITA"
+                        // Format penuh untuk modal/kartu, serta tanggal & jam terpisah untuk 2 baris rapi di tabel
                         $waktuBayarFormatted = ($isLunas && $value->waktu_lunas)
                             ? format_school_time($value->waktu_lunas, 'd M Y, H.i')
                             : null;
+                        $waktuBayarTanggal = ($isLunas && $value->waktu_lunas)
+                            ? format_school_time($value->waktu_lunas, 'd M Y', false)
+                            : null;
+                        $waktuBayarJam = ($isLunas && $value->waktu_lunas)
+                            ? format_school_time($value->waktu_lunas, 'H.i')
+                            : null;
                         $waktuDibuatFormatted = $value->tgl_pembayaran
                             ? format_school_time($value->tgl_pembayaran, 'd M Y, H.i')
+                            : null;
+                        $waktuDibuatTanggal = $value->tgl_pembayaran
+                            ? format_school_time($value->tgl_pembayaran, 'd M Y', false)
                             : null;
 
                         // Metode Pembayaran Label Ramah
@@ -532,84 +515,71 @@
                             'perhatian_alasan' => $isMenungguOver24h ? 'Menunggu pembayaran lebih dari 24 jam' : ($isGagal ? 'Transaksi pembayaran berstatus gagal/ditolak' : '')
                         ];
                     @endphp
-                    <tr class="hover:bg-slate-50/70 border-b border-slate-100 transition-colors align-middle {{ $isPerluPerhatian ? ($isGagal ? 'border-l-[3px] border-l-rose-500 bg-rose-50/15' : 'border-l-[3px] border-l-amber-500 bg-amber-50/15') : '' }}">
+                    <tr class="hover:bg-slate-50/70 border-b border-gray-100 transition-colors align-middle {{ $isPerluPerhatian ? ($isGagal ? 'bg-rose-50/20' : 'bg-amber-50/20') : '' }}">
                         {{-- NO --}}
-                        <td class="w-[48px] pl-3 pr-1 py-3 text-center font-medium text-slate-600 text-sm align-middle" style="text-align: center !important;">
-                            {{ $no + 1 }}
+                        <td class="w-10 px-2.5 py-3.5 text-center font-medium text-slate-700 text-xs align-middle" style="text-align: center !important;">
+                            {{ $data->firstItem() ? $data->firstItem() + $no : $no + 1 }}
                         </td>
 
                         {{-- NO. REGISTRASI --}}
-                        <td class="px-3 py-3 align-middle text-left whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1 font-mono text-[14px] font-semibold text-slate-800">
+                        <td class="px-2.5 xl:px-3 py-3.5 whitespace-nowrap align-middle text-center" style="text-align: center !important;">
+                            <div class="inline-flex items-center justify-center gap-1 font-mono text-xs font-semibold text-slate-800">
                                 <span>{{ $noReg }}</span>
                                 @if($noReg !== '-')
                                     <button type="button"
                                             @click="copyText('{{ $noReg }}', 'Nomor Registrasi')"
-                                            class="pay-btn-action text-slate-400 hover:text-slate-700 p-1 rounded-md transition-colors"
+                                            class="pay-btn-action text-slate-400 hover:text-slate-700 p-0.5 rounded transition-colors shrink-0"
                                             title="Salin nomor registrasi"
                                             aria-label="Salin nomor registrasi">
-                                        <i class="fas fa-copy text-xs" aria-hidden="true"></i>
+                                        <i class="fas fa-copy text-[11px]" aria-hidden="true"></i>
                                     </button>
                                 @endif
                             </div>
                         </td>
 
                         {{-- CALON SISWA --}}
-                        <td class="px-3 py-3 align-middle text-left">
-                            <div class="flex items-center gap-1.5">
+                        <td class="px-2.5 xl:px-3 py-3.5 align-middle text-center" style="text-align: center !important;">
+                            <div class="inline-flex items-center justify-center gap-1.5">
                                 @if($isPerluPerhatian)
                                     <i class="fas {{ $isGagal ? 'fa-times-circle text-rose-500' : 'fa-exclamation-triangle text-amber-500' }} text-xs shrink-0"
                                        title="{{ $isGagal ? 'Perlu perhatian: Pembayaran gagal atau ditolak' : 'Perlu perhatian: Menunggu pembayaran lebih dari 24 jam' }}"
                                        aria-label="Perlu perhatian"></i>
                                 @endif
-                                <span class="font-semibold text-slate-900 text-base leading-snug" title="{{ $namaSiswa }}">
+                                <span class="font-bold text-slate-900 text-sm leading-snug" title="{{ $namaSiswa }}">
                                     {{ $namaSiswa }}
                                 </span>
                             </div>
-                            {{-- Pada rentang < 1440px (termasuk 1100-1440px), ORDER ID dipindah ke bawah sel CALON SISWA --}}
-                            <div class="pay-order-inline mt-1 text-xs text-slate-500 font-mono items-center gap-1.5 flex-wrap">
-                                <span class="text-slate-400 font-sans">Order:</span>
-                                <span class="font-medium text-slate-700" title="{{ $rawOrderId }}">{{ $orderIdShort }}</span>
-                                @if($value->order_id)
-                                    <button type="button"
-                                            @click="copyText('{{ $rawOrderId }}', 'Order ID')"
-                                            class="pay-btn-action text-slate-400 hover:text-slate-700 p-0.5"
-                                            title="Salin Order ID"
-                                            aria-label="Salin Order ID">
-                                        <i class="fas fa-copy text-[10px]" aria-hidden="true"></i>
-                                    </button>
-                                @endif
-                            </div>
                         </td>
 
-                        {{-- ORDER ID (Tampil di kolom sendiri hanya pada >= 1440px) --}}
-                        <td class="pay-order-col px-3 py-3 align-middle text-left whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1 font-mono text-sm text-slate-700">
-                                <span class="font-medium" title="{{ $rawOrderId }}">{{ $orderIdShort }}</span>
+                        {{-- ORDER ID --}}
+                        <td class="px-2.5 xl:px-3 py-3.5 align-middle text-center whitespace-nowrap" style="text-align: center !important;">
+                            <div class="inline-flex items-center justify-center gap-1 font-mono text-xs text-slate-700">
+                                <span class="font-semibold text-slate-800" title="{{ $rawOrderId }}">{{ $orderIdShort }}</span>
                                 @if($value->order_id)
                                     <button type="button"
                                             @click="copyText('{{ $rawOrderId }}', 'Order ID')"
-                                            class="pay-btn-action text-slate-400 hover:text-slate-700 p-1 rounded-md transition-colors"
+                                            class="pay-btn-action text-slate-400 hover:text-slate-700 p-0.5 rounded transition-colors shrink-0"
                                             title="Salin Order ID"
                                             aria-label="Salin Order ID">
-                                        <i class="fas fa-copy text-xs" aria-hidden="true"></i>
+                                        <i class="fas fa-copy text-[11px]" aria-hidden="true"></i>
                                     </button>
                                 @endif
                             </div>
                         </td>
 
                         {{-- WAKTU BAYAR --}}
-                        <td class="px-3 py-3 align-middle text-left whitespace-nowrap text-sm">
-                            @if($waktuBayarFormatted)
-                                <span class="font-medium text-slate-800" title="Waktu Pembayaran Berhasil">
-                                    {{ $waktuBayarFormatted }}
-                                </span>
+                        <td class="px-2.5 xl:px-3 py-3.5 align-middle text-center whitespace-nowrap text-xs" style="text-align: center !important;">
+                            @if($waktuBayarTanggal)
+                                <div title="Waktu Pembayaran Berhasil: {{ $waktuBayarFormatted }}">
+                                    <span class="font-medium text-slate-700 block">{{ $waktuBayarTanggal }}</span>
+                                    <span class="block text-[11px] text-slate-500 mt-0.5">{{ $waktuBayarJam }}</span>
+                                </div>
                             @else
-                                <div>
+                                <div title="{{ $waktuDibuatFormatted ? 'Dibuat ' . $waktuDibuatFormatted : 'Belum dibayar' }}">
                                     <span class="font-medium text-slate-500 block">Belum dibayar</span>
-                                    @if($waktuDibuatFormatted)
-                                        <span class="block text-xs text-slate-400 mt-0.5" title="Waktu Transaksi Dibuat">
-                                            Dibuat {{ $waktuDibuatFormatted }}
+                                    @if($waktuDibuatTanggal)
+                                        <span class="block text-[11px] text-slate-400 mt-0.5">
+                                            {{ $waktuDibuatTanggal }}
                                         </span>
                                     @endif
                                 </div>
@@ -617,10 +587,10 @@
                         </td>
 
                         {{-- METODE --}}
-                        <td class="px-3 py-3 align-middle text-left whitespace-nowrap text-sm">
+                        <td class="px-2.5 xl:px-3 py-3.5 align-middle text-center whitespace-nowrap text-xs" style="text-align: center !important;">
                             @if($metodeLabel)
-                                <div class="inline-flex items-center gap-1.5 text-slate-700">
-                                    <span class="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0 text-[11px]" aria-hidden="true">
+                                <div class="inline-flex items-center justify-center gap-1.5 text-slate-700">
+                                    <span class="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0 text-[10px]" aria-hidden="true">
                                         <i class="fas {{ $metodeIcon }}"></i>
                                     </span>
                                     <span class="font-medium">{{ $metodeLabel }}</span>
@@ -631,25 +601,25 @@
                         </td>
 
                         {{-- NOMINAL --}}
-                        <td class="px-3 py-3 align-middle text-right font-semibold text-slate-900 tabular-nums text-[15px] whitespace-nowrap">
+                        <td class="px-2.5 xl:px-3 py-3.5 align-middle text-center font-bold text-slate-900 tabular-nums text-sm whitespace-nowrap" style="text-align: center !important;">
                             Rp {{ number_format($value->jml_pembayaran ?? 0, 0, ',', '.') }}
                         </td>
 
                         {{-- STATUS --}}
-                        <td class="px-3 py-3 align-middle text-center whitespace-nowrap" style="text-align: center !important;">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border {{ $statusClass }}">
-                                <i class="fas {{ $statusIcon }} text-[11px]" aria-hidden="true"></i>
-                                <span>{{ $statusLabel }}</span>
+                        <td class="w-28 px-2.5 py-3.5 align-middle text-center whitespace-nowrap" style="text-align: center !important;">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border {{ $statusClass }}" title="{{ $statusLabel }}">
+                                <i class="fas {{ $statusIcon }} text-[10px]" aria-hidden="true"></i>
+                                <span>{{ $statusTableLabel }}</span>
                             </span>
                         </td>
 
                         {{-- AKSI --}}
-                        <td class="px-3 pr-4 py-3 align-middle text-center whitespace-nowrap" style="text-align: center !important;">
-                            <div class="flex items-center justify-center gap-1.5">
-                                {{-- Tombol Detail (Tinggi 44px) --}}
+                        <td class="w-28 px-2.5 pr-4 py-3.5 align-middle text-center whitespace-nowrap" style="text-align: center !important;">
+                            <div class="inline-flex flex-col items-stretch justify-center gap-1.5 {{ (!$isLunas && !empty($value->order_id)) ? 'min-w-[92px]' : '' }}">
+                                {{-- Tombol Detail --}}
                                 <button type="button"
                                         @click="openDetail({{ json_encode($detailPayload) }})"
-                                        class="pay-btn-action inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 text-xs font-semibold transition-colors shadow-xs"
+                                        class="pay-btn-action inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white text-xs font-semibold rounded-xl shadow-xs hover:shadow transition-all"
                                         title="Lihat Rincian Pembayaran {{ $namaSiswa }}"
                                         aria-label="Lihat Rincian Pembayaran {{ $namaSiswa }}">
                                     <i class="fas fa-eye text-xs" aria-hidden="true"></i>
@@ -658,13 +628,13 @@
 
                                 {{-- Tombol Cek Status Midtrans (Hanya untuk pembayaran yang belum Lunas) --}}
                                 @if(!$isLunas && !empty($value->order_id))
-                                    <form action="{{ route('pembayaran.check_status', $value->id_pembayaran) }}" method="POST" class="inline-block" onsubmit="return confirm('Periksa status transaksi ke Midtrans untuk Order ID {{ $value->order_id }}?')">
+                                    <form action="{{ route('pembayaran.check_status', $value->id_pembayaran) }}" method="POST" class="w-full" onsubmit="return confirm('Periksa status transaksi ke Midtrans untuk Order ID {{ $value->order_id }}?')">
                                         @csrf
                                         <button type="submit"
-                                                class="pay-btn-action inline-flex items-center justify-center gap-1 px-3 py-2 min-h-[44px] rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold transition-colors shadow-xs"
+                                                class="pay-btn-action w-full inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-semibold transition-all shadow-xs"
                                                 title="Cek Status Transaksi ke Midtrans"
                                                 aria-label="Cek Status Transaksi ke Midtrans">
-                                            <i class="fas fa-sync-alt text-xs" aria-hidden="true"></i>
+                                            <i class="fas fa-sync-alt text-[10px]" aria-hidden="true"></i>
                                             <span>Cek Status</span>
                                         </button>
                                     </form>
@@ -722,11 +692,11 @@
 
                 if ($isLunas) {
                     $statusLabel = 'Lunas';
-                    $statusClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                    $statusClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
                     $statusIcon = 'fa-check-circle text-emerald-600';
                 } elseif ($isMenunggu) {
                     $statusLabel = 'Menunggu Pembayaran';
-                    $statusClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                    $statusClass = 'bg-amber-100 text-amber-800 border-amber-200';
                     $statusIcon = 'fa-clock text-amber-600';
                 } elseif ($isKadaluarsa) {
                     $statusLabel = 'Kedaluwarsa';
@@ -734,7 +704,7 @@
                     $statusIcon = 'fa-hourglass-end text-slate-500';
                 } elseif ($isGagal) {
                     $statusLabel = 'Gagal';
-                    $statusClass = 'bg-rose-50 text-rose-800 border-rose-200';
+                    $statusClass = 'bg-rose-100 text-rose-800 border-rose-200';
                     $statusIcon = 'fa-times-circle text-rose-600';
                 } else {
                     $statusLabel = $rawStatus ?: 'Pending';
@@ -833,7 +803,7 @@
                             @endif
                         </div>
                     </div>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold border shrink-0 {{ $statusClass }}">
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border shrink-0 {{ $statusClass }}">
                         <i class="fas {{ $statusIcon }} text-[10px]" aria-hidden="true"></i>
                         <span>{{ $statusLabel }}</span>
                     </span>

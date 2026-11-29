@@ -32,9 +32,14 @@ class TurnstileService
                 $payload['remoteip'] = $ip;
             }
 
-            $response = Http::asForm()
-                ->timeout(5)
-                ->post(self::VERIFY_URL, $payload);
+            $httpClient = Http::asForm()->timeout(5);
+
+            // Izinkan penonaktifan verifikasi SSL di lokal (mis. XAMPP Windows tanpa cacert.pem)
+            if (!config('services.turnstile.verify_ssl', true)) {
+                $httpClient = $httpClient->withoutVerifying();
+            }
+
+            $response = $httpClient->post(self::VERIFY_URL, $payload);
 
             if ($response->successful()) {
                 return (bool) $response->json('success', false);

@@ -285,9 +285,14 @@
     $tglSeleksiFormat = $tglSeleksiRaw
         ? \Carbon\Carbon::parse($tglSeleksiRaw)->locale('id')->translatedFormat('d F Y')
         : 'Sesuai Jadwal Resmi';
+
+    // Status konfirmasi pendaftaran dari admin ('Diterima' wajib sebelum membayar, kecuali jika sudah lunas)
+    $isPendaftaranTerkonfirmasi = $casis && ($casis->status_pendaftaran === 'Diterima');
+    $isPendaftaranDitolak = $casis && ($casis->status_pendaftaran === 'Ditolak');
+    $canPayRegistration = $casis && ($statusKey !== 'lunas') && $isPendaftaranTerkonfirmasi;
 @endphp
 
-<div class="pay-page space-y-6 pb-28 lg:pb-12">
+<div class="pay-page space-y-6 {{ $canPayRegistration ? 'pb-28 lg:pb-12' : 'pb-10' }}">
 
     {{-- Header Halaman --}}
     <div>
@@ -297,6 +302,8 @@
         <p class="text-slate-600 text-sm sm:text-[15px] mt-1.5 leading-relaxed">
             @if($statusKey === 'lunas')
                 Pembayaran Anda sudah diterima.
+            @elseif($casis && !$isPendaftaranTerkonfirmasi)
+                Pembayaran formulir pendaftaran baru dibuka setelah pendaftaran dikonfirmasi admin.
             @else
                 Pembayaran instan dan otomatis terverifikasi secara aman melalui Midtrans.
             @endif
@@ -321,6 +328,55 @@
                 </div>
             </div>
         </div>
+    @elseif($statusKey !== 'lunas' && !$isPendaftaranTerkonfirmasi)
+        {{-- State: Pendaftaran Belum Dikonfirmasi Admin --}}
+        @if($isPendaftaranDitolak)
+            <div role="status" aria-live="polite" class="bg-rose-50 border border-rose-300 p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row gap-4 items-start text-rose-950">
+                <div class="rounded-xl bg-rose-200/80 text-rose-900 flex items-center justify-center shrink-0 text-xl" style="width: 44px; height: 44px; min-width: 44px; min-height: 44px;">
+                    <i class="fas fa-times-circle" aria-hidden="true"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h2 class="text-base sm:text-lg font-bold text-rose-950">Perbaikan Data &amp; Berkas Diperlukan</h2>
+                    <p class="text-sm text-rose-900 mt-1 leading-relaxed">
+                        Pendaftaran Anda belum dapat dilanjutkan ke tahap pembayaran karena ada data atau dokumen persyaratan yang perlu diperbaiki.
+                    </p>
+                    @if(!empty($casis->catatan_pendaftaran))
+                        <div class="mt-3 bg-white border border-rose-200 rounded-xl p-3.5 text-sm text-rose-950 leading-relaxed">
+                            <span class="block text-xs font-bold uppercase tracking-wider text-rose-800 mb-1">Catatan Admin</span>
+                            {{ $casis->catatan_pendaftaran }}
+                        </div>
+                    @endif
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        <a href="{{ route('formcasis') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-rose-700 hover:bg-rose-800 text-white font-semibold text-sm rounded-xl transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-rose-700 min-h-[44px]">
+                            <i class="fas fa-edit text-xs" aria-hidden="true"></i> Perbaiki Data &amp; Berkas
+                        </a>
+                        <a href="{{ route('berandacasis') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-sm rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 min-h-[44px]">
+                            <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i> Kembali ke Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        @else
+            <div role="status" aria-live="polite" class="bg-amber-50 border border-amber-300 p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row gap-4 items-start text-amber-950">
+                <div class="rounded-xl bg-amber-200/80 text-amber-900 flex items-center justify-center shrink-0 text-xl" style="width: 44px; height: 44px; min-width: 44px; min-height: 44px;">
+                    <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h2 class="text-base sm:text-lg font-bold text-amber-950">Menunggu Konfirmasi Admin</h2>
+                    <p class="text-sm text-amber-900 mt-1 leading-relaxed">
+                        Formulir pendaftaran dan berkas persyaratan Anda sudah diterima dan sedang diperiksa oleh admin. Pembayaran biaya pendaftaran baru dapat dilakukan setelah pendaftaran dikonfirmasi.
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        <a href="{{ route('formcasis') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-blue-600 min-h-[44px]">
+                            <i class="fas fa-clipboard-check text-xs" aria-hidden="true"></i> Lihat Status Pendaftaran
+                        </a>
+                        <a href="{{ route('berandacasis') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-sm rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 min-h-[44px]">
+                            <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i> Kembali ke Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        @endif
     @else
         {{-- Grid Kontainer Utama --}}
         <div class="pay-layout-grid pay-layout-container">
@@ -688,8 +744,8 @@
     @endif
 </div>
 
-{{-- Sticky Bottom Bar Seluler (Khusus Belum Lunas) --}}
-@if($casis && $statusKey !== 'lunas')
+{{-- Sticky Bottom Bar Seluler (Khusus Belum Lunas & Pendaftaran Sudah Dikonfirmasi) --}}
+@if($canPayRegistration)
     <aside aria-label="Bilah pembayaran seluler" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2.5 z-30 lg:hidden shadow-[0_-4px_12px_rgba(0,0,0,0.08)]"
            style="padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 0.625rem));">
         <div class="max-w-md mx-auto flex items-center justify-between gap-3">

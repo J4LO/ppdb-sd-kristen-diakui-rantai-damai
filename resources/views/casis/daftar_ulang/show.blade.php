@@ -13,9 +13,12 @@
     $sisaTagihan = (float)($sisaTagihan ?? $sisaBiaya ?? max(0, $totalBiaya - $totalSudahDibayar));
     $minDp = (float)($minDp ?? min(500000, $sisaTagihan > 0 ? $sisaTagihan : 500000));
     $statusDaftarUlang = $daftarUlang->status_daftar_ulang ?? 'Menunggu';
-    $isSelesai = ($statusDaftarUlang === 'Selesai');
+    $statusBerkas = $daftarUlang->status_berkas ?? 'Menunggu Berkas';
+    $isBerkasDiterima = ($statusBerkas === 'Diterima');
+    $isBerkasDitolak = ($statusBerkas === 'Ditolak');
+    $isSelesai = $daftarUlang ? $daftarUlang->isAdministrasiSelesai($totalBiaya, $totalSudahDibayar) : false;
     $isLunas = ($sisaTagihan <= 0);
-    $isCicilanPertamaLunas = ($totalSudahDibayar >= $minDp);
+    $isCicilanPertamaLunas = $daftarUlang ? $daftarUlang->isPembayaranAwalTerpenuhi($totalBiaya, $totalSudahDibayar) : ($totalSudahDibayar >= $minDp);
     $pembayaranPending = $pembayaranPending ?? null;
 
     // Ambil jenis kelamin calon siswa untuk penyesuaian label seragam
@@ -57,8 +60,14 @@
         $subjudul = 'Pendaftaran ulang Anda telah diverifikasi oleh sekolah. Sisa uang pembangunan dilunasi sesuai tanggal jatuh tempo.';
         $currentStep = 3;
     } elseif ($isCicilanPertamaLunas) {
-        $kondisi = 3; // Cicilan pertama terpenuhi, berkas belum diterima
-        $subjudul = 'Cicilan pertama telah diterima. Silakan serahkan berkas fisik ke sekolah untuk verifikasi.';
+        $kondisi = 3; // Pembayaran awal/lunas terpenuhi, berkas belum dikonfirmasi Diterima
+        if ($isBerkasDitolak) {
+            $subjudul = 'Berkas fisik daftar ulang ditolak. Silakan periksa catatan admin dan serahkan ulang berkas ke sekolah.';
+        } elseif ($isLunas) {
+            $subjudul = 'Pembayaran daftar ulang telah lunas. Silakan serahkan berkas fisik ke sekolah untuk konfirmasi admin.';
+        } else {
+            $subjudul = 'Pembayaran tahap awal telah diterima. Silakan serahkan berkas fisik ke sekolah untuk konfirmasi admin.';
+        }
         $currentStep = 2;
     } else {
         $kondisi = 2; // Lulus, belum membayar
@@ -165,7 +174,7 @@
         }
     }
     @media (max-width: 899.98px) {
-        .du-col-right {
+        .du-col-right--priority {
             order: -1;
         }
     }
@@ -264,7 +273,7 @@
     }
 </style>
 
-<div class="du-page space-y-6 pb-24 sm:pb-16">
+<div class="du-page space-y-6 {{ ($kondisi >= 2 && $kondisi <= 4 && ($sisaTagihan > 0 || $pembayaranPending)) ? 'pb-24 sm:pb-16' : 'pb-12' }}">
 
     {{-- =========================================================
          HEADER HALAMAN & SUBJUDUL SESUAI KONDISI
@@ -382,7 +391,7 @@
         {{-- STEPPER TIGA LANGKAH --}}
         {{-- Desktop / Tablet (>= 640px) --}}
         <div class="du-stepper-desktop" aria-label="Tahapan Daftar Ulang">
-            {{-- Langkah 1: Bayar cicilan pertama --}}
+            {{-- Langkah 1: Pembayaran awal / lunas daftar ulang --}}
             <div class="du-step-item {{ $isCicilanPertamaLunas ? 'is-done' : 'is-active' }}">
                 <div class="du-step-icon {{ $isCicilanPertamaLunas ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white' }}" aria-hidden="true">
                     @if($isCicilanPertamaLunas)
@@ -396,7 +405,9 @@
                     <p class="text-xs font-bold uppercase tracking-wider {{ $isCicilanPertamaLunas ? 'text-emerald-700' : 'text-blue-700' }}">
                         {{ $isCicilanPertamaLunas ? 'Selesai' : 'Langkah 1' }}
                     </p>
-                    <p class="text-sm font-semibold text-slate-900 leading-tight">Bayar cicilan pertama</p>
+                    <p class="text-sm font-semibold text-slate-900 leading-tight">
+                        {{ ($isLunas || empty($cicilanAktif)) ? 'Pembayaran daftar ulang' : 'Bayar cicilan pertama' }}
+                    </p>
                 </div>
             </div>
 
@@ -445,7 +456,7 @@
                 </span>
                 <span class="text-xs font-semibold text-slate-600">
                     @if($currentStep === 1)
-                        Bayar cicilan pertama
+                        {{ ($isLunas || empty($cicilanAktif)) ? 'Pembayaran daftar ulang' : 'Bayar cicilan pertama' }}
                     @elseif($currentStep === 2)
                         Serahkan berkas ke sekolah
                     @else
@@ -458,15 +469,25 @@
             </div>
         </div>
 
-        {{-- BAR INFO WAJIB: Aturan Pelaksanaan Daftar Ulang & Jatuh Tempo --}}
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 sm:p-5 flex items-start gap-3.5 shadow-sm">
-            <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
-                <i class="fas fa-info-circle text-base"></i>
+        {{-- BAR INFO WAJIB: Aturan Pelaksanaan Daftar Ulang & Jatuh Tempo (Disembunyikan saat Kondisi 5 Lunas & Selesai) --}}
+        @if($kondisi !== 5)
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 sm:p-5 flex items-start gap-3.5 shadow-sm">
+                <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                    <i class="fas fa-info-circle text-base"></i>
+                </div>
+                <p class="text-slate-800 text-xs sm:text-sm leading-relaxed m-0">
+                    @if($kondisi === 4)
+                        Daftar ulang telah selesai dan berkas fisik diterima sekolah. Sisa pembayaran dilunasi paling lambat {{ $jatuhTempoTampil }}.
+                    @elseif($isLunas)
+                        Daftar ulang dianggap selesai setelah pembayaran lunas dan berkas fisik diterima serta dikonfirmasi oleh sekolah.
+                    @elseif(empty($cicilanAktif))
+                        Daftar ulang dianggap selesai setelah biaya daftar ulang dibayar lunas dan berkas fisik diterima serta dikonfirmasi oleh sekolah.
+                    @else
+                        Daftar ulang dianggap selesai setelah cicilan pertama dibayar dan berkas diterima sekolah. Sisa uang pembangunan dilunasi paling lambat {{ $jatuhTempoTampil }}.
+                    @endif
+                </p>
             </div>
-            <p class="text-slate-800 text-xs sm:text-sm leading-relaxed m-0">
-                Daftar ulang dianggap selesai setelah cicilan pertama dibayar dan berkas diterima sekolah. Sisa uang pembangunan dilunasi paling lambat {{ $jatuhTempoTampil }}.
-            </p>
-        </div>
+        @endif
 
         {{-- =========================================================
              KONDISI 5: LUNAS DAN SELESAI
@@ -481,6 +502,9 @@
                         <div>
                             <span class="px-2.5 py-0.5 bg-white/20 rounded-full text-xs font-bold uppercase tracking-wider">Status: Selesai</span>
                             <h2 class="text-lg sm:text-xl font-bold mt-1">Daftar Ulang Selesai &amp; Lunas Penuh</h2>
+                            <p class="text-xs sm:text-sm text-emerald-50 mt-0.5 m-0">
+                                Proses daftar ulang telah selesai dan berkas fisik Anda telah dikonfirmasi oleh sekolah.
+                            </p>
                         </div>
                     </div>
                     @if(Route::has('calon_siswa.daftar_ulang.print'))
@@ -507,6 +531,8 @@
                             <p class="font-extrabold text-emerald-700 text-base">Rp {{ number_format($totalSudahDibayar, 0, ',', '.') }}</p>
                         </div>
                     </div>
+
+                    @include('casis.daftar_ulang._berkas_summary', ['daftarUlang' => $daftarUlang])
 
                     {{-- Riwayat Pembayaran --}}
                     <div>
@@ -571,12 +597,124 @@
              KONDISI 2, 3, 4: LAYOUT DUA KOLOM (>= 900px, 1 Kolom < 900px)
              ========================================================= --}}
         @else
+            @if($kondisi === 4)
+                {{-- BANNER SELESAI UNTUK CICILAN YANG BERKASNYA SUDAH DIKONFIRMASI --}}
+                <div class="du-card overflow-hidden">
+                    <div class="bg-emerald-600 px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0 text-xl" aria-hidden="true">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div>
+                                <span class="px-2.5 py-0.5 bg-white/20 rounded-full text-xs font-bold uppercase tracking-wider">Status: Selesai</span>
+                                <h2 class="text-lg sm:text-xl font-bold mt-1">Daftar Ulang Selesai (Berkas Diterima)</h2>
+                                <p class="text-xs sm:text-sm text-emerald-50 mt-0.5 m-0">
+                                    Berkas fisik telah dikonfirmasi sekolah. Anda cukup melunasi sisa pembayaran sesuai jadwal jatuh tempo di bawah.
+                                </p>
+                            </div>
+                        </div>
+                        @if(Route::has('calon_siswa.daftar_ulang.print'))
+                            <a href="{{ route('calon_siswa.daftar_ulang.print') }}" target="_blank"
+                               class="du-touch-target px-5 py-2.5 bg-white hover:bg-emerald-50 text-emerald-800 font-bold rounded-xl text-sm gap-2 shadow-sm shrink-0">
+                                <i class="fas fa-print" aria-hidden="true"></i>
+                                <span>Cetak Bukti Resmi</span>
+                            </a>
+                        @endif
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        @include('casis.daftar_ulang._berkas_summary', ['daftarUlang' => $daftarUlang])
+                    </div>
+                </div>
+            @endif
+
             <div class="du-layout-grid">
 
                 {{-- =========================================================
-                     KOLOM KIRI: RINCIAN TAGIHAN, PELUNASAN SISA, RIWAYAT
+                     KOLOM KIRI: SERAHKAN BERKAS, RINCIAN TAGIHAN, PELUNASAN, RIWAYAT
                      ========================================================= --}}
                 <div class="space-y-6">
+
+                    {{-- KONDISI 3 (PRIORITAS UTAMA): INSTRUKSI SERAHKAN BERKAS KE SEKOLAH --}}
+                    @if($kondisi === 3)
+                        <div class="du-card p-5 sm:p-6 border-l-4 {{ $isBerkasDitolak ? 'border-l-rose-600' : 'border-l-blue-600' }}">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider {{ $isBerkasDitolak ? 'text-rose-700' : 'text-blue-700' }}">
+                                    {{ $isBerkasDitolak ? 'Perbaikan Berkas Diperlukan' : 'Langkah 2 Aktif' }}
+                                </span>
+                                @if($isBerkasDitolak)
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-900 border border-rose-200">
+                                        <i class="fas fa-exclamation-circle text-[11px]" aria-hidden="true"></i>
+                                        <span>Berkas Perlu Diserahkan Ulang</span>
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
+                                        <i class="fas fa-hourglass-half text-[11px]" aria-hidden="true"></i>
+                                        <span>Menunggu Penyerahan &amp; Konfirmasi Berkas</span>
+                                    </span>
+                                @endif
+                            </div>
+
+                            <div class="flex items-start gap-3.5 mb-4">
+                                <div class="w-10 h-10 rounded-xl {{ $isBerkasDitolak ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700' }} flex items-center justify-center shrink-0" aria-hidden="true">
+                                    <i class="fas {{ $isBerkasDitolak ? 'fa-exclamation-triangle' : 'fa-folder-open' }} text-lg"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                                        {{ $isBerkasDitolak ? 'Serahkan Ulang Berkas ke Sekolah' : 'Serahkan Berkas ke Sekolah' }}
+                                    </h2>
+                                    <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+                                        @if($isBerkasDitolak)
+                                            Berkas fisik yang sebelumnya diperiksa perlu dilengkapi atau diserahkan ulang ke Panitia PPDB di sekolah agar daftar ulang dapat diselesaikan.
+                                        @elseif($isLunas)
+                                            Pembayaran daftar ulang Anda sudah <strong>Lunas</strong>. Langkah terakhir: serahkan berkas fisik berikut ke Panitia PPDB di sekolah agar admin mengonfirmasi daftar ulang Anda selesai.
+                                        @else
+                                            Pembayaran tahap awal sudah diterima sistem. Serahkan berkas fisik berikut ke Panitia PPDB di sekolah agar admin dapat mengonfirmasi daftar ulang Anda selesai.
+                                        @endif
+                                    </p>
+                                    @if($isBerkasDitolak && !empty($daftarUlang?->catatan_berkas))
+                                        <div class="mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-950">
+                                            <span class="font-bold block text-rose-800 mb-0.5">Catatan Admin:</span>
+                                            {{ $daftarUlang->catatan_berkas }}
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-800 pl-1 mb-4" aria-label="Daftar berkas wajib">
+                                <li class="flex items-center gap-2.5">
+                                    <i class="fas fa-check text-emerald-600 text-xs shrink-0" aria-hidden="true"></i>
+                                    <span>Akte Kelahiran calon siswa (asli &amp; fotokopi)</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i class="fas fa-check text-emerald-600 text-xs shrink-0" aria-hidden="true"></i>
+                                    <span>Kartu Keluarga (KK) orang tua/wali (asli &amp; fotokopi)</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i class="fas fa-check text-emerald-600 text-xs shrink-0" aria-hidden="true"></i>
+                                    <span>Pas foto calon siswa ukuran 3x4 (2 lembar)</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i class="fas fa-check text-emerald-600 text-xs shrink-0" aria-hidden="true"></i>
+                                    <span>Bukti pembayaran daftar ulang (dapat ditunjukkan dari portal ini atau dicetak)</span>
+                                </li>
+                            </ul>
+
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs sm:text-sm text-slate-700 mb-3">
+                                <p class="m-0">
+                                    <strong class="text-slate-900">Tempat Penyerahan:</strong> Kantor Tata Usaha / Panitia PPDB SD Kristen Diakui Rantai Damai
+                                </p>
+                                <p class="m-0 text-xs text-slate-600 leading-relaxed">
+                                    Setelah berkas diserahkan, admin akan memeriksa dan mengonfirmasi di sistem. Status daftar ulang otomatis berubah menjadi <strong>Selesai</strong> dan Bukti Resmi siap dicetak.
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                                <span>Batas waktu penyerahan:</span>
+                                {{-- TODO: Ambil batas waktu penyerahan berkas secara dinamis jika kolom sudah ditambahkan pada tb_tahun_ajaran --}}
+                                <span class="font-bold text-slate-800">{{ $batasWaktuBerkas ?? 'Belum ditentukan' }}</span>
+                            </div>
+                        </div>
+                    @endif
 
                     {{-- 1. RINCIAN TAGIHAN PER KOMPONEN --}}
                     <div class="du-card p-5 sm:p-6">
@@ -650,70 +788,23 @@
                             </table>
                         </div>
 
-                        {{-- Progres Daftar Ulang jika status Selesai tapi cicilan belum lunas (Kondisi 4) --}}
+                        {{-- Progres Pembayaran Cicilan (Kondisi 4) --}}
                         @if($kondisi === 4)
-                            <div class="mt-4 p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+                            <div class="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
                                 <div class="flex items-center justify-between mb-1.5">
-                                    <span class="text-xs font-bold text-emerald-900 uppercase tracking-wide">
-                                        <i class="fas fa-check-circle text-emerald-600 mr-1" aria-hidden="true"></i>
-                                        Status Daftar Ulang: Selesai
+                                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wide">
+                                        Progres Pelunasan Biaya
                                     </span>
                                     <span class="text-xs font-extrabold text-emerald-800">
                                         {{ round(($totalSudahDibayar / ($totalBiaya ?: 1)) * 100) }}% Terbayar
                                     </span>
                                 </div>
-                                <div class="w-full bg-emerald-200 rounded-full h-2 overflow-hidden" role="progressbar" aria-valuenow="{{ $totalSudahDibayar }}" aria-valuemin="0" aria-valuemax="{{ $totalBiaya }}">
+                                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden" role="progressbar" aria-valuenow="{{ $totalSudahDibayar }}" aria-valuemin="0" aria-valuemax="{{ $totalBiaya }}">
                                     <div class="bg-emerald-600 h-2 rounded-full" style="width: {{ min(100, round(($totalSudahDibayar / ($totalBiaya ?: 1)) * 100)) }}%"></div>
                                 </div>
-                                <p class="text-xs text-emerald-800 mt-2 leading-relaxed">
-                                    Berkas fisik telah diverifikasi oleh sekolah. Sisa uang pembangunan dilunasi dalam satu pembayaran sesuai jadwal jatuh tempo di bawah.
-                                </p>
                             </div>
                         @endif
                     </div>
-
-                    {{-- 2. KONDISI 3: INSTRUKSI SERAHKAN BERKAS KE SEKOLAH (Langkah 2 Aktif) --}}
-                    @if($kondisi === 3)
-                        <div class="du-card p-5 sm:p-6 border-l-4 border-l-blue-600">
-                            <div class="flex items-start gap-3.5 mb-4">
-                                <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0" aria-hidden="true">
-                                    <i class="fas fa-folder-open text-lg"></i>
-                                </div>
-                                <div>
-                                    <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Langkah 2 Aktif</span>
-                                    <h3 class="text-base sm:text-lg font-bold text-slate-900">Serahkan Berkas ke Sekolah</h3>
-                                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-                                        Cicilan pertama telah kami terima. Harap serahkan dokumen fisik berikut langsung ke panitia PPDB di sekolah:
-                                    </p>
-                                </div>
-                            </div>
-
-                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 pl-1 mb-4" aria-label="Daftar berkas wajib">
-                                <li class="flex items-center gap-2.5">
-                                    <i class="fas fa-check text-emerald-600 text-xs shrink-0" aria-hidden="true"></i>
-                                    <span>Akte Kelahiran calon siswa (asli &amp; fotokopi)</span>
-                                </li>
-                                <li class="flex items-center gap-2.5">
-                                    <i class="fas fa-check text-emerald-600 text-xs shrink-0" aria-hidden="true"></i>
-                                    <span>Kartu Keluarga (KK) orang tua/wali (asli &amp; fotokopi)</span>
-                                </li>
-                                <li class="flex items-center gap-2.5">
-                                    <i class="fas fa-check text-emerald-600 text-xs shrink-0" aria-hidden="true"></i>
-                                    <span>Pas foto calon siswa ukuran 3x4 (2 lembar)</span>
-                                </li>
-                                <li class="flex items-center gap-2.5">
-                                    <i class="fas fa-check text-emerald-600 text-xs shrink-0" aria-hidden="true"></i>
-                                    <span>Bukti pembayaran cicilan pertama (dapat ditunjukkan dari gawai atau cetak)</span>
-                                </li>
-                            </ul>
-
-                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                                <span>Batas waktu penyerahan:</span>
-                                {{-- TODO: Ambil batas waktu penyerahan berkas secara dinamis jika kolom sudah ditambahkan pada tb_tahun_ajaran --}}
-                                <span class="font-bold text-slate-700">{{ $batasWaktuBerkas ?? 'Belum ditentukan' }}</span>
-                            </div>
-                        </div>
-                    @endif
 
                     {{-- 3. PELUNASAN SISA UANG PEMBANGUNAN (Muncul setelah cicilan pertama terpenuhi) --}}
                     @if($isCicilanPertamaLunas && $sisaTagihan > 0)
@@ -905,28 +996,40 @@
                                 </div>
                             </div>
 
-                            {{-- Syarat 2: Cicilan pertama dibayar --}}
+                            {{-- Syarat 2: Pembayaran awal / lunas dibayar --}}
                             <div class="flex items-start gap-3 p-2.5 rounded-lg {{ $isCicilanPertamaLunas ? 'bg-emerald-50/70 border border-emerald-100' : 'bg-slate-50 border border-slate-200' }}">
                                 <div class="w-6 h-6 rounded-full {{ $isCicilanPertamaLunas ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-600' }} flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
                                     <i class="fas {{ $isCicilanPertamaLunas ? 'fa-check' : 'fa-hourglass-half' }} text-[11px]"></i>
                                 </div>
                                 <div class="text-xs sm:text-sm">
-                                    <p class="font-bold {{ $isCicilanPertamaLunas ? 'text-emerald-950' : 'text-slate-800' }}">Cicilan pertama dibayar</p>
+                                    <p class="font-bold {{ $isCicilanPertamaLunas ? 'text-emerald-950' : 'text-slate-800' }}">
+                                        {{ $isLunas ? 'Pembayaran daftar ulang lunas' : (empty($cicilanAktif) ? 'Biaya daftar ulang dibayar lunas' : 'Cicilan pertama dibayar') }}
+                                    </p>
                                     <p class="{{ $isCicilanPertamaLunas ? 'text-emerald-800' : 'text-slate-500' }} text-[11px] mt-0.5">
-                                        {{ $isCicilanPertamaLunas ? 'Pembayaran cicilan pertama telah diterima.' : 'Wajib membayar cicilan pertama (buku, seragam, dan uang muka pembangunan).' }}
+                                        @if($isCicilanPertamaLunas)
+                                            {{ $isLunas ? 'Pembayaran biaya daftar ulang sudah lunas diterima.' : 'Pembayaran tahap awal telah diterima.' }}
+                                        @else
+                                            {{ empty($cicilanAktif) ? 'Wajib melunasi biaya daftar ulang.' : 'Wajib membayar cicilan pertama terlebih dahulu.' }}
+                                        @endif
                                     </p>
                                 </div>
                             </div>
 
-                            {{-- Syarat 3: Berkas diserahkan ke sekolah --}}
-                            <div class="flex items-start gap-3 p-2.5 rounded-lg {{ $isSelesai ? 'bg-emerald-50/70 border border-emerald-100' : 'bg-slate-50 border border-slate-200' }}">
-                                <div class="w-6 h-6 rounded-full {{ $isSelesai ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-600' }} flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
-                                    <i class="fas {{ $isSelesai ? 'fa-check' : 'fa-clock' }} text-[11px]"></i>
+                            {{-- Syarat 3: Berkas diserahkan & dikonfirmasi admin --}}
+                            <div class="flex items-start gap-3 p-2.5 rounded-lg {{ $isSelesai ? 'bg-emerald-50/70 border border-emerald-100' : ($isBerkasDitolak ? 'bg-rose-50/80 border border-rose-200' : 'bg-slate-50 border border-slate-200') }}">
+                                <div class="w-6 h-6 rounded-full {{ $isSelesai ? 'bg-emerald-600 text-white' : ($isBerkasDitolak ? 'bg-rose-600 text-white' : 'bg-slate-300 text-slate-600') }} flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                                    <i class="fas {{ $isSelesai ? 'fa-check' : ($isBerkasDitolak ? 'fa-times' : 'fa-clock') }} text-[11px]"></i>
                                 </div>
                                 <div class="text-xs sm:text-sm">
-                                    <p class="font-bold {{ $isSelesai ? 'text-emerald-950' : 'text-slate-800' }}">Berkas diserahkan ke sekolah</p>
-                                    <p class="{{ $isSelesai ? 'text-emerald-800' : 'text-slate-500' }} text-[11px] mt-0.5">
-                                        {{ $isSelesai ? 'Berkas fisik asli & fotokopi telah diverifikasi.' : 'Serahkan dokumen ke sekolah setelah cicilan 1.' }}
+                                    <p class="font-bold {{ $isSelesai ? 'text-emerald-950' : ($isBerkasDitolak ? 'text-rose-950' : 'text-slate-800') }}">Berkas diserahkan ke sekolah</p>
+                                    <p class="{{ $isSelesai ? 'text-emerald-800' : ($isBerkasDitolak ? 'text-rose-800' : 'text-slate-500') }} text-[11px] mt-0.5">
+                                        @if($isSelesai)
+                                            Berkas fisik asli &amp; fotokopi telah dikonfirmasi admin.
+                                        @elseif($isBerkasDitolak)
+                                            Berkas ditolak admin. Silakan serahkan ulang ke sekolah.
+                                        @else
+                                            Serahkan dokumen fisik ke sekolah untuk konfirmasi admin.
+                                        @endif
                                     </p>
                                 </div>
                             </div>
@@ -964,19 +1067,61 @@
                 </div>
 
                 {{-- =========================================================
-                     KOLOM KANAN: FORM PEMBAYARAN SAJA (ALIRAN NORMAL)
+                     KOLOM KANAN: FORM PEMBAYARAN / RINGKASAN LUNAS
                      ========================================================= --}}
-                <div class="du-col-right space-y-6">
+                <div class="du-col-right {{ $kondisi === 2 ? 'du-col-right--priority' : '' }} space-y-6">
 
-                    {{-- KARTU FORMULIR PEMBAYARAN ONLINE (Tanpa sticky agar tidak menimpa elemen lain) --}}
-                    <div class="du-card p-5 sm:p-6">
-                        <div class="border-b border-slate-100 pb-3 mb-4">
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                                <i class="fas fa-credit-card text-blue-600" aria-hidden="true"></i>
-                                <span>Pembayaran</span>
-                            </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Pilih nominal pembayaran resmi yang terverifikasi otomatis</p>
+                    @if($sisaTagihan <= 0 && !$pembayaranPending)
+                        {{-- KARTU RINGKASAN PEMBAYARAN LUNAS (Tanpa tombol bayar Rp 0) --}}
+                        <div class="du-card p-5 sm:p-6">
+                            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+                                <div>
+                                    <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                                        <i class="fas fa-check-circle text-emerald-600" aria-hidden="true"></i>
+                                        <span>Status Pembayaran</span>
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">Ringkasan biaya daftar ulang Anda</p>
+                                </div>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                                    Lunas
+                                </span>
+                            </div>
+
+                            <div class="space-y-2 mb-4 p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm">
+                                <div class="flex items-center justify-between text-slate-600">
+                                    <span>Total Tagihan:</span>
+                                    <span class="font-bold text-slate-800 tabular-nums">Rp {{ number_format($totalBiaya, 0, ',', '.') }}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-slate-600">
+                                    <span>Total Terbayar:</span>
+                                    <span class="font-bold text-emerald-700 tabular-nums">Rp {{ number_format($totalSudahDibayar, 0, ',', '.') }}</span>
+                                </div>
+                                <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+                                    <span class="font-bold text-slate-900">Sisa Tagihan:</span>
+                                    <span class="text-base sm:text-lg font-extrabold text-emerald-700 tabular-nums">Rp 0</span>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl {{ $isBerkasDitolak ? 'bg-rose-50 border border-rose-200 text-rose-900' : 'bg-emerald-50 border border-emerald-200 text-emerald-950' }} text-xs sm:text-sm leading-relaxed">
+                                @if($isBerkasDitolak)
+                                    <p class="font-bold m-0 mb-1">Pembayaran Lunas — Berkas Perlu Diserahkan Ulang</p>
+                                    <p class="m-0 text-xs">Tidak ada tagihan tersisa. Harap perbaiki dan serahkan ulang berkas fisik ke sekolah.</p>
+                                @else
+                                    <p class="font-bold m-0 mb-1">Lunas — Menunggu Konfirmasi Berkas</p>
+                                    <p class="m-0 text-xs">Tidak ada tagihan tersisa. Proses daftar ulang selesai setelah berkas fisik diserahkan ke sekolah dan dikonfirmasi admin.</p>
+                                @endif
+                            </div>
                         </div>
+                    @else
+                        {{-- KARTU FORMULIR PEMBAYARAN ONLINE (Tanpa sticky agar tidak menimpa elemen lain) --}}
+                        <div class="du-card p-5 sm:p-6">
+                            <div class="border-b border-slate-100 pb-3 mb-4">
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <i class="fas fa-credit-card text-blue-600" aria-hidden="true"></i>
+                                    <span>Pembayaran</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Pilih nominal pembayaran resmi yang terverifikasi otomatis</p>
+                            </div>
 
                         {{-- Ringkasan Biaya: Total, Terbayar, Sisa --}}
                         <div class="space-y-2 mb-5 p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm">
@@ -1175,6 +1320,7 @@
                             </div>
                         </form>
                     </div>
+                    @endif
 
                 </div>
 
@@ -1182,8 +1328,9 @@
 
             {{-- =========================================================
                  TOMBOL BAYAR STICKY DI MOBILE (< 600px)
-                 Menempel di bawah layar dengan safe-area padding
+                 Menempel di bawah layar dengan safe-area padding (hanya bila masih ada tagihan)
                  ========================================================= --}}
+            @if($sisaTagihan > 0 || $pembayaranPending)
             <div class="du-mobile-pay-bar" aria-label="Panel Pembayaran Mobile">
                 <div class="flex items-center justify-between gap-3">
                     <div class="min-w-0">
@@ -1222,6 +1369,7 @@
                     @endif
                 </div>
             </div>
+            @endif
         @endif
 
     @endif

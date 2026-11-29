@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CalonSiswa;
+use App\Models\CicilanDaftarUlang;
 use App\Models\DaftarUlang;
 use App\Models\Pembayaran;
 use App\Models\PembayaranDaftarUlang;
@@ -69,6 +70,7 @@ class BerandaController extends Controller
     public function berandacasis()
     {
         $user = Auth::user();
+        $user?->unsetRelation('calonSiswa');
         $casis = $user?->calonSiswa;
         $archivedCasis = $casis ? null : $user?->calonSiswa()->onlyTrashed()->with('tahunAjaran')->first();
         $isArchived = !empty($archivedCasis);
@@ -159,13 +161,15 @@ class BerandaController extends Controller
 
                     $pembayaranDu->update($updateData);
 
-                    $totalLunas = $daftarUlang->pembayaranDaftarUlang()
-                        ->whereIn('status_du', ['Lunas', 'Diterima'])
-                        ->sum('jml_bayar_du');
+                    CicilanDaftarUlang::syncFromDaftarUlang(
+                        $daftarUlang,
+                        $statusDu === 'Lunas' ? \Carbon\Carbon::parse($utcSettlementTime) : null
+                    );
 
-                    if ($totalLunas >= $totalBiayaDu) {
-                        $daftarUlang->update(['status_daftar_ulang' => 'Selesai']);
-                    }
+                    $daftarUlang->sinkronisasiStatusPenyelesaian(
+                        $totalBiayaDu,
+                        $statusDu === 'Lunas' ? \Carbon\Carbon::parse($utcSettlementTime) : null
+                    );
 
                     Log::info("[Beranda AutoSync DU] Order ID: {$pembayaranDu->order_id_du} diupdate menjadi {$statusDu}");
                 }

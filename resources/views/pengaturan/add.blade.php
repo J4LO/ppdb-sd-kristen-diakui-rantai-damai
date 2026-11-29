@@ -3,14 +3,14 @@
 @section('page-title', 'Tambah Tahun Ajaran')
 
 @section('content')
-<div class="p-6 max-w-4xl mx-auto">
+<div class="space-y-6">
 
-    <div class="mb-8 flex items-center justify-between gap-4">
+    <div class="flex items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-slate-800">Tambah Tahun Ajaran</h1>
             <p class="text-slate-500 text-sm mt-1">Isi detail tahun ajaran baru untuk sistem PPDB.</p>
         </div>
-        <a href="{{ route('beranda.tahun') }}" class="px-5 py-2 bg-white border border-slate-300 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-50 transition-colors shadow-sm flex items-center gap-2">
+        <a href="{{ route('beranda.tahun') }}" class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-50 transition-colors shadow-sm flex items-center gap-2 min-h-[44px]">
             <i class="fas fa-arrow-left text-xs"></i> Kembali
         </a>
     </div>

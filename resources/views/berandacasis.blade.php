@@ -858,6 +858,8 @@
     $bulanId = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     $isArchived = !empty($isArchived);
     $hasCasis = !empty($casis);
+    $isVerifiedDaftar = $casis && ($casis->status_pendaftaran === 'Diterima');
+    $isDitolakDaftar = $casis && ($casis->status_pendaftaran === 'Ditolak');
     $pembayaran = $casis?->pembayaran;
     $rawStatusBayar = strtolower($pembayaran?->status_pembayaran ?? '');
     $isLunasBayar = $pembayaran && in_array($rawStatusBayar, ['lunas', 'diterima', 'settlement', 'success', 'capture']);
@@ -867,7 +869,7 @@
     $daftarUlang = $seleksi?->daftarUlang ?? $casis?->daftarUlang;
     $totalLunasDu = $daftarUlang ? $daftarUlang->pembayaranDaftarUlang()->whereIn('status_du', ['Lunas', 'Diterima'])->sum('jml_bayar_du') : 0;
     $totalBiayaDu = (float) ($tahunajar?->biaya_daftar_ulang ?? 1000000);
-    $isDaftarUlangSelesai = $daftarUlang && ($daftarUlang->status_daftar_ulang === 'Selesai' || $totalLunasDu >= $totalBiayaDu);
+    $isDaftarUlangSelesai = $daftarUlang && $daftarUlang->isAdministrasiSelesai($totalBiayaDu, $totalLunasDu);
 
     // Tentukan tahap aktif, nama tahap, info waktu, dan tombol aksi untuk banner (tanpa "Tahap N")
     if ($isArchived) {
@@ -884,13 +886,27 @@
         $btnRoute = route('formcasis');
         $btnIcon = 'fas fa-file-alt';
         $infoWaktu = 'Batas pendaftaran: ' . ($tahunajar->batas_pendaftaran ? \Carbon\Carbon::parse($tahunajar->batas_pendaftaran)->format('d') . ' ' . $bulanId[(int)\Carbon\Carbon::parse($tahunajar->batas_pendaftaran)->format('n')] . ' ' . \Carbon\Carbon::parse($tahunajar->batas_pendaftaran)->format('Y') : '-');
+    } elseif (!$isLunasBayar && $isDitolakDaftar) {
+        $tahapAktif = 2;
+        $tahapNama = 'Perbaikan Formulir & Berkas';
+        $btnText = 'Perbaiki Berkas Pendaftaran';
+        $btnRoute = route('formcasis');
+        $btnIcon = 'fas fa-edit';
+        $infoWaktu = 'Ada data atau dokumen yang perlu diperbaiki sesuai catatan admin sebelum tahap pembayaran.';
+    } elseif (!$isLunasBayar && !$isVerifiedDaftar) {
+        $tahapAktif = 2;
+        $tahapNama = 'Menunggu Konfirmasi Admin';
+        $btnText = 'Cek Status Pendaftaran';
+        $btnRoute = route('formcasis');
+        $btnIcon = 'fas fa-hourglass-half';
+        $infoWaktu = 'Formulir dan berkas sedang diperiksa admin sebelum pembayaran biaya pendaftaran dibuka.';
     } elseif (!$isLunasBayar) {
         $tahapAktif = 3;
         $tahapNama = 'Pembayaran Pendaftaran';
         $btnText = 'Bayar Biaya Pendaftaran';
         $btnRoute = route('pembayaran');
         $btnIcon = 'fas fa-credit-card';
-        $infoWaktu = 'Selesaikan pembayaran formulir secara online via Midtrans.';
+        $infoWaktu = 'Pendaftaran telah dikonfirmasi. Selesaikan pembayaran formulir secara online via Midtrans.';
     } elseif (!$hasSeleksi) {
         $tahapAktif = 4;
         $tahapNama = 'Seleksi Observasi';
@@ -904,14 +920,36 @@
         $btnText = 'Lihat Bukti Daftar Ulang';
         $btnRoute = route('calon_siswa.daftar_ulang.show');
         $btnIcon = 'fas fa-receipt';
-        $infoWaktu = 'Selamat! Administrasi pendaftaran dan daftar ulang Anda telah selesai.';
+        if ($totalLunasDu < $totalBiayaDu) {
+            $infoWaktu = 'Daftar ulang selesai & berkas telah dikonfirmasi sekolah. Sisa pembayaran dapat dilunasi sesuai jadwal jatuh tempo.';
+        } else {
+            $infoWaktu = 'Selamat! Daftar ulang selesai, pembayaran lunas, dan berkas fisik telah dikonfirmasi sekolah.';
+        }
     } elseif ($isLulus) {
+        $statusBerkasDu = $daftarUlang?->status_berkas ?? 'Menunggu Berkas';
         $tahapAktif = 5;
-        $tahapNama = 'Daftar Ulang';
-        $btnText = $totalLunasDu > 0 ? 'Lanjutkan Daftar Ulang' : 'Lakukan Daftar Ulang';
         $btnRoute = route('calon_siswa.daftar_ulang.show');
-        $btnIcon = $totalLunasDu > 0 ? 'fas fa-arrow-right' : 'fas fa-redo-alt';
-        $infoWaktu = $totalLunasDu > 0 ? 'Cicilan pertama telah dibayar. Segera serahkan berkas ke sekolah.' : 'Selamat Anda dinyatakan lolos! Segera selesaikan administrasi daftar ulang.';
+        if ($totalLunasDu > 0 && $statusBerkasDu === 'Ditolak') {
+            $tahapNama = 'Perbaikan Berkas Daftar Ulang';
+            $btnText = 'Lihat Panduan Berkas';
+            $btnIcon = 'fas fa-exclamation-circle';
+            $infoWaktu = 'Berkas fisik daftar ulang ditolak. Periksa catatan admin dan serahkan ulang berkas ke sekolah.';
+        } elseif ($totalLunasDu >= $totalBiayaDu) {
+            $tahapNama = 'Serahkan Berkas ke Sekolah';
+            $btnText = 'Lihat Panduan Berkas';
+            $btnIcon = 'fas fa-folder-open';
+            $infoWaktu = 'Pembayaran daftar ulang sudah lunas. Segera serahkan berkas fisik ke sekolah untuk konfirmasi admin.';
+        } elseif ($totalLunasDu > 0) {
+            $tahapNama = 'Serahkan Berkas ke Sekolah';
+            $btnText = 'Lihat Panduan Berkas';
+            $btnIcon = 'fas fa-folder-open';
+            $infoWaktu = 'Pembayaran tahap awal telah diterima. Segera serahkan berkas fisik ke sekolah untuk konfirmasi admin.';
+        } else {
+            $tahapNama = 'Daftar Ulang';
+            $btnText = 'Lakukan Daftar Ulang';
+            $btnIcon = 'fas fa-redo-alt';
+            $infoWaktu = 'Selamat Anda dinyatakan lolos! Segera selesaikan administrasi daftar ulang.';
+        }
     } else {
         $tahapAktif = 5;
         $tahapNama = 'Pengumuman Seleksi';

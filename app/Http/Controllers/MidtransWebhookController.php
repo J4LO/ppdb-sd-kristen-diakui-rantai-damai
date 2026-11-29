@@ -163,23 +163,19 @@ class MidtransWebhookController extends Controller
 
                 $pembayaranDu->update($updateDataDu);
 
-                // Sinkronisasi status akhir pada tb_daftar_ulang
+                // Sinkronisasi status akhir pada tb_daftar_ulang (wajib berkas Diterima sebelum Selesai)
                 $daftarUlang = $pembayaranDu->daftarUlang;
                 if ($daftarUlang) {
                     $totalBiaya = (float) ($daftarUlang->calonSiswa?->tahunAjaran?->biaya_daftar_ulang ?? 5000000);
-                    $totalLunas = $daftarUlang->pembayaranDaftarUlang()
-                        ->whereIn('status_du', ['Lunas', 'Diterima'])
-                        ->sum('jml_bayar_du');
-
-                    if ($totalLunas >= $totalBiaya) {
-                        $daftarUlang->update(['status_daftar_ulang' => 'Selesai']);
-                    } else {
-                        $daftarUlang->update(['status_daftar_ulang' => 'Menunggu']);
-                    }
 
                     CicilanDaftarUlang::syncFromDaftarUlang(
                         $daftarUlang,
                         $statusDu === 'Lunas' ? $utcSettlementTime : null
+                    );
+
+                    $daftarUlang->sinkronisasiStatusPenyelesaian(
+                        $totalBiaya,
+                        $statusDu === 'Lunas' ? \Carbon\Carbon::parse($utcSettlementTime) : null
                     );
                 }
 

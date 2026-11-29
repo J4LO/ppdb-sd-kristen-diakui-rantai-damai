@@ -35,6 +35,7 @@ return [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
         'fail_open' => filter_var(env('TURNSTILE_FAIL_OPEN', false), FILTER_VALIDATE_BOOLEAN),
+        'verify_ssl' => filter_var(env('TURNSTILE_VERIFY_SSL', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
 ];

@@ -20,7 +20,8 @@
             <h3 class="font-bold text-slate-900 text-lg leading-tight">Data Calon Siswa</h3>
         </div>
 
-        {{-- Penanda Terkunci / Tombol Ubah --}}
+        {{-- Penanda Terkunci / Tombol Isi Data Diri atau Ubah --}}
+        @php $isBelumIsiData = empty($casis); @endphp
         <div>
             @if(!empty($isEditLocked))
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 text-slate-500 text-[13px] font-semibold rounded-lg border border-slate-200 cursor-not-allowed select-none">
@@ -30,9 +31,9 @@
             @else
                 <a href="{{ route('daftarcasis') }}"
                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors shadow-xs min-h-[44px]"
-                   title="Ubah Data Calon Siswa">
-                    <i class="fas fa-pen text-xs"></i>
-                    <span>Ubah</span>
+                   title="{{ $isBelumIsiData ? 'Isi Data Diri Calon Siswa' : 'Ubah Data Calon Siswa' }}">
+                    <i class="fas {{ $isBelumIsiData ? 'fa-edit' : 'fa-pen' }} text-xs"></i>
+                    <span>{{ $isBelumIsiData ? 'Isi Data Diri' : 'Ubah' }}</span>
                 </a>
             @endif
         </div>

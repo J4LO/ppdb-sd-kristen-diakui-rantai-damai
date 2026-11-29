@@ -1,5 +1,7 @@
 @php
     $hasCasis = !empty($casis);
+    $isVerifiedDaftar = $casis && ($casis->status_pendaftaran === 'Diterima');
+    $isDitolakDaftar = $casis && ($casis->status_pendaftaran === 'Ditolak');
     $pembayaran = $casis?->pembayaran;
     $rawStatusBayar = strtolower($pembayaran?->status_pembayaran ?? '');
     $isLunasBayar = $pembayaran && in_array($rawStatusBayar, ['lunas', 'diterima', 'settlement', 'success', 'capture']);
@@ -9,10 +11,10 @@
     $daftarUlang = $seleksi?->daftarUlang ?? $casis?->daftarUlang;
     $totalLunasDu = $daftarUlang ? $daftarUlang->pembayaranDaftarUlang()->whereIn('status_du', ['Lunas', 'Diterima'])->sum('jml_bayar_du') : 0;
     $totalBiayaDu = (float) ($tahunajar?->biaya_daftar_ulang ?? 1000000);
-    $isDaftarUlangSelesai = $daftarUlang && ($daftarUlang->status_daftar_ulang === 'Selesai' || $totalLunasDu >= $totalBiayaDu);
+    $isDaftarUlangSelesai = $daftarUlang && $daftarUlang->isAdministrasiSelesai($totalBiayaDu, $totalLunasDu);
 
-    // Tentukan tahap aktif (1-5)
-    if (!$hasCasis) {
+    // Tentukan tahap aktif (1-5): pembayaran hanya terbuka setelah pendaftaran dikonfirmasi admin
+    if (!$hasCasis || (!$isVerifiedDaftar && !$isLunasBayar)) {
         $tahapAktif = 2;
     } elseif (!$isLunasBayar) {
         $tahapAktif = 3;
@@ -20,6 +22,19 @@
         $tahapAktif = 4;
     } else {
         $tahapAktif = 5;
+    }
+
+    $step2Desc = 'Lengkapi data diri calon siswa dan berkas persyaratan.';
+    if ($hasCasis && !$isLunasBayar) {
+        if ($isDitolakDaftar) {
+            $step2Desc = 'Perbaiki data atau dokumen sesuai catatan admin agar dapat lanjut ke pembayaran.';
+        } elseif (!$isVerifiedDaftar) {
+            $step2Desc = 'Menunggu konfirmasi admin atas kelengkapan data dan dokumen persyaratan.';
+        } else {
+            $step2Desc = 'Data diri dan dokumen persyaratan sudah dikonfirmasi admin.';
+        }
+    } elseif ($hasCasis && $isLunasBayar) {
+        $step2Desc = 'Data diri dan dokumen persyaratan sudah dikonfirmasi admin.';
     }
 
     $steps = [
@@ -31,14 +46,14 @@
         ],
         2 => [
             'num'    => 2,
-            'title'  => 'Isi Formulir & Dokumen',
-            'desc'   => 'Lengkapi data diri calon siswa dan berkas persyaratan.',
-            'status' => $hasCasis ? 'selesai' : ($tahapAktif == 2 ? 'aktif' : 'belum'),
+            'title'  => 'Isi Formulir & Verifikasi',
+            'desc'   => $step2Desc,
+            'status' => ($hasCasis && ($isVerifiedDaftar || $isLunasBayar)) ? 'selesai' : ($tahapAktif == 2 ? 'aktif' : 'belum'),
         ],
         3 => [
             'num'    => 3,
             'title'  => 'Pembayaran Pendaftaran',
-            'desc'   => 'Bayar biaya formulir pendaftaran secara online via Midtrans.',
+            'desc'   => 'Bayar biaya formulir online via Midtrans setelah pendaftaran dikonfirmasi admin.',
             'status' => $isLunasBayar ? 'selesai' : ($tahapAktif == 3 ? 'aktif' : 'belum'),
         ],
         4 => [
@@ -50,7 +65,11 @@
         5 => [
             'num'    => 5,
             'title'  => 'Pengumuman & Daftar Ulang',
-            'desc'   => $isDaftarUlangSelesai ? 'Administrasi daftar ulang selesai.' : 'Cek hasil observasi dan selesaikan administrasi daftar ulang.',
+            'desc'   => $isDaftarUlangSelesai
+                ? 'Administrasi daftar ulang selesai.'
+                : (($hasSeleksi && $isLulus && $totalLunasDu > 0)
+                    ? 'Pembayaran diterima. Serahkan berkas fisik ke sekolah untuk konfirmasi admin.'
+                    : 'Cek hasil observasi dan selesaikan administrasi daftar ulang.'),
             'status' => ($hasSeleksi && $isLulus && $isDaftarUlangSelesai) ? 'selesai' : ($tahapAktif == 5 ? 'aktif' : 'belum'),
         ],
     ];

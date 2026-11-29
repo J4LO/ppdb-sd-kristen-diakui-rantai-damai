@@ -187,7 +187,7 @@
                 <span class="ppdb-fee-label font-semibold text-slate-400 uppercase tracking-wider block">Biaya Formulir</span>
                 <h3 class="ppdb-fee-title font-heading text-xl font-bold text-slate-900">Pendaftaran Online</h3>
                 <p class="ppdb-fee-desc text-slate-600 text-sm">
-                    Biaya formulir dibayarkan saat pengisian formulir online dan verifikasi berkas administrasi calon siswa.
+                    Biaya formulir dibayarkan setelah pengisian formulir online dan verifikasi berkas dikonfirmasi admin.
                 </p>
 
                 <div class="ppdb-fee-box">
@@ -571,7 +571,7 @@
                             <span class="text-xs uppercase font-bold tracking-wider text-green-700 mt-4">Langkah 3</span>
                             <h5 class="text-base font-bold text-slate-900 mt-1 max-w-[160px] text-center leading-snug">Biaya Pendaftaran</h5>
                             <p class="text-[13px] text-slate-600 mt-1.5 max-w-[160px] text-center leading-relaxed">
-                                Bayar online lewat Midtrans. Tanpa unggah bukti pembayaran.
+                                Bayar online lewat Midtrans setelah berkas dikonfirmasi admin.
                             </p>
                         </div>
                     </div>
@@ -718,7 +718,7 @@
                         <span class="text-xs uppercase font-bold tracking-wider text-green-700 mt-3">Langkah 3</span>
                         <h5 class="text-sm font-bold text-slate-900 mt-1 max-w-[180px] text-center leading-snug">Biaya Pendaftaran</h5>
                         <p class="text-xs text-slate-600 mt-1 max-w-[200px] text-center leading-relaxed">
-                            Bayar online lewat Midtrans. Tanpa unggah bukti pembayaran.
+                            Bayar online lewat Midtrans setelah berkas dikonfirmasi admin.
                         </p>
                     </div>
 
@@ -810,7 +810,7 @@
                 </a>
             @endauth
             <p class="mt-3 text-sm text-slate-500">
-                Pendaftaran gratis. Biaya formulir Rp {{ number_format($aktivTahunAjaran->biaya_pendaftaran ?? 50000, 0, ',', '.') }} dibayar setelah akun dibuat dan data dilengkapi.
+                Pendaftaran gratis. Biaya formulir Rp {{ number_format($aktivTahunAjaran->biaya_pendaftaran ?? 50000, 0, ',', '.') }} dibayar setelah data dilengkapi dan dikonfirmasi admin.
             </p>
         </div>
     </div>

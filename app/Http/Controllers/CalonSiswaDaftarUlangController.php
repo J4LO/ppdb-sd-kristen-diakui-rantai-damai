@@ -463,9 +463,14 @@ class CalonSiswaDaftarUlangController extends Controller
             return redirect()->back()->with('error', 'Pengumuman seleksi belum resmi dipublikasikan.');
         }
 
-        $daftarUlang = DaftarUlang::with(['pembayaranDaftarUlang'])
+        $daftarUlang = DaftarUlang::with(['pembayaranDaftarUlang', 'cicilanDaftarUlang'])
             ->where('id_seleksi', $seleksi->id_seleksi)
             ->firstOrFail();
+
+        if (!$daftarUlang->isAdministrasiSelesai()) {
+            return redirect()->route('calon_siswa.daftar_ulang.show')
+                ->with('error', 'Bukti daftar ulang resmi baru dapat dicetak setelah pembayaran terverifikasi dan berkas fisik dikonfirmasi admin.');
+        }
 
         $tahunAjar = $casis->tahunAjaran ?? TahunAjaran::where('status', 'Berlangsung')->first();
 
@@ -556,16 +561,13 @@ class CalonSiswaDaftarUlangController extends Controller
                 $pembayaranDu->update($updateData);
 
                 if ($daftarUlang) {
-                    $totalLunas = $daftarUlang->pembayaranDaftarUlang()
-                        ->whereIn('status_du', ['Lunas', 'Diterima'])
-                        ->sum('jml_bayar_du');
-
-                    if ($totalLunas >= $totalBiaya) {
-                        $daftarUlang->update(['status_daftar_ulang' => 'Selesai']);
-                    }
-
                     CicilanDaftarUlang::syncFromDaftarUlang(
                         $daftarUlang,
+                        $statusDu === 'Lunas' ? \Carbon\Carbon::parse($utcSettlementTime) : null
+                    );
+
+                    $daftarUlang->sinkronisasiStatusPenyelesaian(
+                        $totalBiaya,
                         $statusDu === 'Lunas' ? \Carbon\Carbon::parse($utcSettlementTime) : null
                     );
                 }

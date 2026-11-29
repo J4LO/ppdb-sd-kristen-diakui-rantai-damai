@@ -402,4 +402,18 @@ class RegistrasiUserTest extends TestCase
         Auth::logout();
         $user->delete();
     }
+
+    public function test_turnstile_verify_ssl_disabled_still_checks_siteverify_response(): void
+    {
+        Config::set('services.turnstile.verify_ssl', false);
+        Config::set('services.turnstile.fail_open', false);
+
+        Http::fakeSequence('https://challenges.cloudflare.com/turnstile/v0/siteverify*')
+            ->push(['success' => true], 200)
+            ->push(['success' => false], 200);
+
+        $service = app(\App\Services\TurnstileService::class);
+        $this->assertTrue($service->verify('valid-token', '127.0.0.1'));
+        $this->assertFalse($service->verify('invalid-token', '127.0.0.1'));
+    }
 }

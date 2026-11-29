@@ -170,6 +170,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('simpan', [PengaturanController::class, 'simpan'])->name('tahun.simpan');
             Route::get('edit/{id}', [PengaturanController::class, 'edit'])->name('tahun.edit');
             Route::post('update/{id}', [PengaturanController::class, 'update'])->name('tahun.update');
+            Route::patch('{id}/status', [PengaturanController::class, 'updateStatus'])->name('tahun.status');
             Route::delete('delete/{id}', [PengaturanController::class, 'delete'])->name('tahun.delete');
         });
 

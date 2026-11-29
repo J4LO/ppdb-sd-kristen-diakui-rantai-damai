@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('*', function ($view) {
             $aktivTahunAjaran = Cache::remember('aktiv_tahun_ajaran', 3600, function () {
                 return tahunajar::where('status', 'Berlangsung')->first()
-                    ?? tahunajar::where('status', 'Berakhir')->orderBy('updated_at', 'desc')->first();
+                    ?? tahunajar::where('status', 'Berakhir')->orderBy('id_tahun_ajaran', 'desc')->first();
             });
 
             $view->with('aktivTahunAjaran', $aktivTahunAjaran);

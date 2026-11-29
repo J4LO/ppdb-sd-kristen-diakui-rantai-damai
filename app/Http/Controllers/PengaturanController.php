@@ -208,17 +208,35 @@ class PengaturanController extends Controller
     {
         $existing = TahunAjaran::where('id_tahun_ajaran', $id)->firstOrFail();
 
+        $rules = [
+            'status' => 'nullable|in:Belum Dimulai,Berlangsung,Berakhir',
+            'mulai_pendaftaran' => 'nullable|date',
+            'batas_pendaftaran' => $request->filled('mulai_pendaftaran') ? 'nullable|date|after_or_equal:mulai_pendaftaran' : 'nullable|date',
+            'tgl_seleksi' => 'nullable|date',
+            'kuota' => 'nullable|integer|min:0',
+        ];
+
+        $request->validate($rules, [
+            'batas_pendaftaran.after_or_equal' => 'Tanggal batas pendaftaran tidak boleh sebelum tanggal mulai pendaftaran.',
+            'kuota.min' => 'Kuota tidak boleh kurang dari 0.',
+        ]);
+
+        $tahunAjaranInput = $request->filled('tahun_ajar')
+            ? $request->input('tahun_ajar')
+            : ($request->filled('tahun_ajaran') ? $request->input('tahun_ajaran') : $existing->tahun_ajaran);
+
         $data = [
-            'tahun_ajaran' => $request->input('tahun_ajar') ?? $request->input('tahun_ajaran'),
-            'mulai_pendaftaran' => $request->input('mulai_pendaftaran'),
-            'batas_pendaftaran' => $request->input('batas_pendaftaran'),
-            'status' => $request->input('status'),
-            'tgl_seleksi' => $request->input('tgl_seleksi'),
-            'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah'),
+            'tahun_ajaran' => $tahunAjaranInput,
+            'mulai_pendaftaran' => $request->filled('mulai_pendaftaran') ? $request->input('mulai_pendaftaran') : $existing->mulai_pendaftaran,
+            'batas_pendaftaran' => $request->filled('batas_pendaftaran') ? $request->input('batas_pendaftaran') : $existing->batas_pendaftaran,
+            'status' => $request->filled('status') ? $request->input('status') : $existing->status,
+            'tgl_seleksi' => $request->filled('tgl_seleksi') ? $request->input('tgl_seleksi') : $existing->tgl_seleksi,
+            'nama_kepala_sekolah' => $request->has('nama_kepala_sekolah') ? $request->input('nama_kepala_sekolah') : $existing->nama_kepala_sekolah,
         ];
 
         if ($request->has('kuota')) {
-            $data['kuota'] = $request->input('kuota');
+            $kuotaRaw = $request->input('kuota');
+            $data['kuota'] = ($kuotaRaw === '' || $kuotaRaw === null) ? null : (int) $kuotaRaw;
         }
 
         if ($request->filled('biaya_pendaftaran')) {
@@ -257,6 +275,26 @@ class PengaturanController extends Controller
         Cache::forget('aktiv_tahun_ajaran');
 
         return redirect()->route('beranda.tahun')->with('success', 'Data Berhasil Diperbarui');
+    }
+
+    /**
+     * Ubah status tahun ajaran secara cepat tanpa harus mengisi ulang seluruh form edit.
+     */
+    public function updateStatus(Request $request, $id)
+    {
+        $tahunAjar = TahunAjaran::where('id_tahun_ajaran', $id)->firstOrFail();
+
+        $validated = $request->validate([
+            'status' => 'required|in:Belum Dimulai,Berlangsung,Berakhir',
+        ], [
+            'status.required' => 'Status tahun ajaran wajib dipilih.',
+            'status.in' => 'Status tahun ajaran tidak valid.',
+        ]);
+
+        $tahunAjar->update(['status' => $validated['status']]);
+        Cache::forget('aktiv_tahun_ajaran');
+
+        return redirect()->route('beranda.tahun')->with('success', "Status tahun ajaran {$tahunAjar->tahun_ajaran} berhasil diubah menjadi {$validated['status']}.");
     }
 
     public function delete(Request $request, $id)

@@ -254,24 +254,8 @@ class AdminDaftarUlangController extends Controller
                 'dicatat_oleh' => $adminName,
             ]);
 
-            // Jika cicilan pertama baru terpenuhi, tentukan otomatis jatuh tempo tahap 2 (+30 hari)
-            if ($totalSetelahSetoran >= $item->minCicilan1 && !$daftarUlang->tgl_jatuh_tempo_du && $totalSetelahSetoran < $item->totalBiaya) {
-                $daftarUlang->tgl_jatuh_tempo_du = Carbon::parse($tglBayar)->addDays(30);
-            }
-
-            // Evaluasi status daftar ulang
-            $cicilan1Terpenuhi = ($totalSetelahSetoran >= $item->minCicilan1);
-            $berkasDiterima = ($daftarUlang->status_berkas === 'Diterima');
-
-            if ($cicilan1Terpenuhi && $berkasDiterima) {
-                $daftarUlang->status_daftar_ulang = 'Selesai';
-            } else {
-                $daftarUlang->status_daftar_ulang = 'Menunggu Berkas';
-            }
-
-            $daftarUlang->save();
-
             CicilanDaftarUlang::syncFromDaftarUlang($daftarUlang, $tglBayar);
+            $daftarUlang->sinkronisasiStatusPenyelesaian($item->totalBiaya, $tglBayar);
 
             DB::commit();
 
@@ -317,17 +301,8 @@ class AdminDaftarUlangController extends Controller
                 $daftarUlang->penerima_berkas = null;
             }
 
-            // Evaluasi status daftar ulang
-            $item = $this->decorateCasisDaftarUlang($casis);
-            $cicilan1Terpenuhi = ($item->totalTerbayar >= $item->minCicilan1);
-
-            if ($validated['status_berkas'] === 'Diterima' && $cicilan1Terpenuhi) {
-                $daftarUlang->status_daftar_ulang = 'Selesai';
-            } else {
-                $daftarUlang->status_daftar_ulang = 'Menunggu Berkas';
-            }
-
             $daftarUlang->save();
+            $daftarUlang->sinkronisasiStatusPenyelesaian();
 
             DB::commit();
 
@@ -444,23 +419,14 @@ class AdminDaftarUlangController extends Controller
 
                 if ($daftarUlang) {
                     $totalBiaya = (float) ($daftarUlang->calonSiswa?->tahunAjaran?->biaya_daftar_ulang ?? 1000000);
-                    $totalLunas = $daftarUlang->pembayaranDaftarUlang()
-                        ->whereIn('status_du', ['Lunas', 'Diterima'])
-                        ->sum('jml_bayar_du');
-
-                    $minCicilan1 = 500000;
-                    if ($totalLunas >= $minCicilan1 && !$daftarUlang->tgl_jatuh_tempo_du && $totalLunas < $totalBiaya) {
-                        $daftarUlang->tgl_jatuh_tempo_du = Carbon::parse($utcSettlementTime)->addDays(30);
-                    }
-
-                    if ($totalLunas >= $minCicilan1 && $daftarUlang->status_berkas === 'Diterima') {
-                        $daftarUlang->status_daftar_ulang = 'Selesai';
-                    }
-
-                    $daftarUlang->save();
 
                     CicilanDaftarUlang::syncFromDaftarUlang(
                         $daftarUlang,
+                        $statusDu === 'Lunas' ? Carbon::parse($utcSettlementTime) : null
+                    );
+
+                    $daftarUlang->sinkronisasiStatusPenyelesaian(
+                        $totalBiaya,
                         $statusDu === 'Lunas' ? Carbon::parse($utcSettlementTime) : null
                     );
                 }
@@ -503,13 +469,7 @@ class AdminDaftarUlangController extends Controller
         }
 
         CicilanDaftarUlang::syncFromDaftarUlang($daftarUlang, ($statusDu === 'Lunas') ? now() : null);
-
-        $item = $this->decorateCasisDaftarUlang($casis);
-        if ($item->totalTerbayar >= $item->minCicilan1 && $daftarUlang->status_berkas === 'Diterima') {
-            $daftarUlang->update(['status_daftar_ulang' => 'Selesai']);
-        } else {
-            $daftarUlang->update(['status_daftar_ulang' => 'Menunggu Berkas']);
-        }
+        $daftarUlang->sinkronisasiStatusPenyelesaian(null, ($statusDu === 'Lunas') ? now() : null);
 
         return redirect()->route('admin.daftar_ulang.index')->with('success', 'Status verifikasi daftar ulang berhasil diperbarui.');
     }
@@ -658,10 +618,11 @@ class AdminDaftarUlangController extends Controller
         $biayaBuku = (float) ($ta?->biaya_buku ?? 200000);
         $biayaSeragam = (float) ($ta?->biaya_seragam ?? 200000);
         $biayaPembangunan = (float) ($ta?->biaya_pembangunan ?? 600000);
-        $dpPembangunan = 100000;
-        $minCicilan1 = $biayaBuku + $biayaSeragam + $dpPembangunan; // Rp 500.000
 
         $du = $casis->seleksi?->daftarUlang;
+        $minCicilan1 = $du
+            ? $du->resolveMinimumPembayaranAwal($totalBiaya)
+            : ($ta ? (float) $ta->hitungNominalDp($totalBiaya) : round($totalBiaya * 0.5));
         $payments = $du ? $du->pembayaranDaftarUlang : collect();
         $validPayments = $payments->whereIn('status_du', ['Lunas', 'Diterima']);
 

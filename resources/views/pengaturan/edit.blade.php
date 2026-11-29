@@ -15,14 +15,14 @@
 @endphp
 
 @section('content')
-<div class="p-6 max-w-4xl mx-auto">
+<div class="space-y-6">
 
-    <div class="mb-8 flex items-center justify-between gap-4">
+    <div class="flex items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-slate-800">Edit Tahun Ajaran</h1>
             <p class="text-slate-500 text-sm mt-1">Perbarui detail tahun ajaran <span class="font-semibold text-green-600">{{ $data->tahun_ajar }}</span>.</p>
         </div>
-        <a href="{{ route('beranda.tahun') }}" class="px-5 py-2 bg-white border border-slate-300 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-50 transition-colors shadow-sm flex items-center gap-2">
+        <a href="{{ route('beranda.tahun') }}" class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-50 transition-colors shadow-sm flex items-center gap-2 min-h-[44px]">
             <i class="fas fa-arrow-left text-xs"></i> Kembali
         </a>
     </div>
@@ -30,7 +30,7 @@
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-                <i class="fas fa-calendar-edit"></i>
+                <i class="fas fa-edit" aria-hidden="true"></i>
             </div>
             <div>
                 <h2 class="text-lg font-bold text-slate-800">Form Edit Tahun Ajaran</h2>
@@ -41,6 +41,8 @@
         <form method="POST" action="{{ route('tahun.update', $data->id_ajar) }}" class="p-6">
             @csrf
 
+            <x-validation-summary title="Harap periksa kembali input tahun ajaran:" />
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {{-- Tahun Ajaran --}}
                 <div class="md:col-span-2">
@@ -48,7 +50,7 @@
                         Tahun Ajaran <span class="text-red-500">*</span>
                     </label>
                     <input type="text" id="tahun_ajar" name="tahun_ajar"
-                        value="{{ $data->tahun_ajar }}"
+                        value="{{ old('tahun_ajar', $data->tahun_ajar) }}"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 font-semibold text-lg focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all placeholder-slate-400"
                         required>
                     <p class="text-slate-400 text-xs mt-1">Format: YYYY/YYYY (contoh: 2025/2026)</p>
@@ -60,7 +62,7 @@
                         Tanggal Mulai Pendaftaran <span class="text-red-500">*</span>
                     </label>
                     <input type="date" id="mulai_pendaftaran" name="mulai_pendaftaran"
-                        value="{{ $data->mulai_pendaftaran }}"
+                        value="{{ old('mulai_pendaftaran', $data->mulai_pendaftaran?->format('Y-m-d')) }}"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
                         required>
                 </div>
@@ -71,7 +73,7 @@
                         Tanggal Batas Pendaftaran <span class="text-red-500">*</span>
                     </label>
                     <input type="date" id="batas_pendaftaran" name="batas_pendaftaran"
-                        value="{{ $data->batas_pendaftaran }}"
+                        value="{{ old('batas_pendaftaran', $data->batas_pendaftaran?->format('Y-m-d')) }}"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
                         required>
                 </div>
@@ -82,7 +84,7 @@
                         Tanggal Seleksi <span class="text-red-500">*</span>
                     </label>
                     <input type="date" id="tgl_seleksi" name="tgl_seleksi"
-                        value="{{ $data->tgl_seleksi }}"
+                        value="{{ old('tgl_seleksi', $data->tgl_seleksi?->format('Y-m-d')) }}"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
                         required>
                 </div>
@@ -90,12 +92,13 @@
                 {{-- Kuota --}}
                 <div>
                     <label for="kuota" class="block text-sm font-semibold text-slate-700 mb-2">
-                        Kuota Penerimaan <span class="text-red-500">*</span>
+                        Kuota Penerimaan
                     </label>
-                    <input type="number" id="kuota" name="kuota" min="1"
-                        value="{{ $data->kuota }}"
-                        class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
-                        required>
+                    <input type="number" id="kuota" name="kuota" min="0"
+                        value="{{ old('kuota', $data->kuota) }}"
+                        placeholder="Kosongkan / 0 jika tanpa batas"
+                        class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all">
+                    <p class="text-slate-400 text-xs mt-1">Isi 0 atau kosongkan bila kuota tidak dibatasi.</p>
                 </div>
 
                 {{-- Biaya Pendaftaran --}}
@@ -104,7 +107,7 @@
                         Biaya Formulir Pendaftaran (Rp) <span class="text-red-500">*</span>
                     </label>
                     <input type="number" id="biaya_pendaftaran" name="biaya_pendaftaran" min="0" step="5000"
-                        value="{{ $data->biaya_pendaftaran ?? 150000 }}"
+                        value="{{ old('biaya_pendaftaran', (int) ($data->biaya_pendaftaran ?? 150000)) }}"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all font-semibold"
                         required>
                     <p class="text-slate-400 text-xs mt-1">Biaya pembayaran awal saat pendaftaran calon siswa</p>
@@ -194,12 +197,13 @@
                     <label for="status" class="block text-sm font-semibold text-slate-700 mb-2">
                         Status Tahun Ajaran <span class="text-red-500">*</span>
                     </label>
+                    @php $selectedStatus = old('status', $data->status); @endphp
                     <select id="status" name="status"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 font-medium focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
                         required>
-                        <option value="Belum Dimulai" {{ $data->status == 'Belum Dimulai' ? 'selected' : '' }}>📅 Belum Dimulai</option>
-                        <option value="Berlangsung" {{ $data->status == 'Berlangsung' ? 'selected' : '' }}>🟢 Berlangsung (Aktif)</option>
-                        <option value="Berakhir" {{ $data->status == 'Berakhir' ? 'selected' : '' }}>✅ Berakhir</option>
+                        <option value="Belum Dimulai" {{ $selectedStatus == 'Belum Dimulai' ? 'selected' : '' }}>📅 Belum Dimulai</option>
+                        <option value="Berlangsung" {{ $selectedStatus == 'Berlangsung' ? 'selected' : '' }}>🟢 Berlangsung (Aktif)</option>
+                        <option value="Berakhir" {{ $selectedStatus == 'Berakhir' ? 'selected' : '' }}>✅ Berakhir</option>
                     </select>
                     <p class="text-slate-400 text-xs mt-1">Hanya satu tahun ajaran yang boleh berstatus <strong>"Berlangsung"</strong> pada satu waktu.</p>
                 </div>

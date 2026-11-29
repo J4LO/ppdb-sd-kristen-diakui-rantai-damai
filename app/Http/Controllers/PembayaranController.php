@@ -240,6 +240,10 @@ class PembayaranController extends Controller
             return response()->json(['success' => false, 'message' => 'Pembayaran pendaftaran sudah berstatus Lunas.'], 400);
         }
 
+        if ($unconfirmedMessage = $this->getUnconfirmedRegistrationMessage($casis)) {
+            return response()->json(['success' => false, 'message' => $unconfirmedMessage], 403);
+        }
+
         $tahunAjar = $casis->tahunAjaran ?? TahunAjaran::where('status', 'Berlangsung')->first();
         $nominal = (float) ($tahunAjar ? $tahunAjar->biaya_pendaftaran : 150000);
 
@@ -350,6 +354,10 @@ class PembayaranController extends Controller
             // Jika status pembayaran sudah Lunas/Diterima, tidak boleh upload ulang sembarangan
             if ($pembayaran && in_array($pembayaran->status_pembayaran, ['Lunas', 'Diterima'])) {
                 return redirect()->route('pembayaran')->with('error', 'Pembayaran pendaftaran sudah berstatus Lunas.');
+            }
+
+            if ($unconfirmedMessage = $this->getUnconfirmedRegistrationMessage($casis)) {
+                return redirect()->route('pembayaran')->with('error', $unconfirmedMessage);
             }
 
             // Simpan berkas bukti pembayaran baru
@@ -525,5 +533,21 @@ class PembayaranController extends Controller
     public function delete($id)
     {
         return redirect()->route('index')->with('error', 'Penghapusan data pembayaran dinonaktifkan demi menjaga integritas data transaksi dan kelulusan seleksi.');
+    }
+
+    /**
+     * Mengembalikan pesan penolakan bila pendaftaran calon siswa belum dikonfirmasi admin ('Diterima').
+     */
+    private function getUnconfirmedRegistrationMessage(CalonSiswa $casis): ?string
+    {
+        if ($casis->status_pendaftaran === 'Diterima') {
+            return null;
+        }
+
+        if ($casis->status_pendaftaran === 'Ditolak') {
+            return 'Pendaftaran Anda memerlukan perbaikan data atau dokumen. Silakan perbaiki terlebih dahulu sebelum melakukan pembayaran.';
+        }
+
+        return 'Pendaftaran Anda masih menunggu verifikasi dan konfirmasi admin. Pembayaran baru dapat dilakukan setelah pendaftaran dikonfirmasi.';
     }
 }
