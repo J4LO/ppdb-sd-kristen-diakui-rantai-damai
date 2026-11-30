@@ -264,7 +264,7 @@
                             @if($tglPublikasi)
                                 <p class="text-xs text-slate-500 mt-2 flex items-center gap-1.5 font-medium">
                                     <i class="fas fa-calendar-check text-emerald-600" aria-hidden="true"></i>
-                                    <span>Dipublikasikan pada {{ \Carbon\Carbon::parse($tglPublikasi)->isoFormat('D MMMM Y, HH.mm') }} WITA</span>
+                                    <span>Dipublikasikan pada {{ formatDateTime($tglPublikasi, true) }}</span>
                                     @if($namaPetugasPublikasi)
                                         <span>oleh <strong class="text-slate-700 font-semibold">{{ $namaPetugasPublikasi }}</strong></span>
                                     @endif

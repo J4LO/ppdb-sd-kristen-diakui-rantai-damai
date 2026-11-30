@@ -36,7 +36,7 @@
         @php
             $tglSeleksiRaw = $tahunajar?->tgl_seleksi;
             $tglSeleksiFormat = $tglSeleksiRaw
-                ? \Carbon\Carbon::parse($tglSeleksiRaw)->locale('id')->translatedFormat('l, d F Y')
+                ? formatDate($tglSeleksiRaw)
                 : 'Sesuai Jadwal Resmi';
             $jamSeleksi = '08:00 – 10:00 ' . (function_exists('school_timezone_label') ? school_timezone_label() : 'WITA');
         @endphp
@@ -165,14 +165,14 @@
                             <div>
                                 <p class="text-xs text-slate-500 mb-1">Tempat, Tanggal Lahir</p>
                                 <p class="font-semibold text-slate-800">
-                                    {{ $siswa->tmpt_lahir ?? '-' }}, 
-                                    {{ $siswa->tgl_lahir ? \Carbon\Carbon::parse($siswa->tgl_lahir)->format('d F Y') : '-' }}
+                                    {{ $siswa->tmpt_lahir ?? '-' }},
+                                    {{ formatDate($siswa->tgl_lahir) }}
                                 </p>
                             </div>
                             <div>
                                 <p class="text-xs text-slate-500 mb-1">Tanggal Seleksi</p>
                                 <p class="font-semibold text-slate-800">
-                                    {{ $value->tgl_seleksi ? \Carbon\Carbon::parse($value->tgl_seleksi)->format('d F Y') : '-' }}
+                                    {{ formatDate($value->tgl_seleksi) }}
                                 </p>
                             </div>
                         </div>

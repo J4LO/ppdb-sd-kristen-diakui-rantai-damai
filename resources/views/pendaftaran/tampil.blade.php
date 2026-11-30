@@ -84,7 +84,13 @@
                             <div class="col-md-3">
                                 <div class="mb-3">
                                     <label for="tanggal_lahir" class="form-label">Tanggal Lahir</label>
-                                    <input type="date" class="form-control" name="tanggal_lahir">
+                                    <x-date-input
+                                        name="tanggal_lahir"
+                                        id="tanggal_lahir"
+                                        :value="old('tanggal_lahir')"
+                                        :max="date('Y-m-d')"
+                                        class="form-control"
+                                    />
                                 </div>
                             </div>
                         </div>

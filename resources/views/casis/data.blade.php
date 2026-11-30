@@ -55,13 +55,11 @@
     }
 
     // Format Tanggal Pendaftaran
-    $tglDaftarFormat = $casis?->tgl_pendaftaran
-        ? \Carbon\Carbon::parse($casis->tgl_pendaftaran)->locale('id')->translatedFormat('d M Y')
-        : '-';
+    $tglDaftarFormat = formatDate($casis?->tgl_pendaftaran);
 
     // Format Tanggal Seleksi Observasi jika tersedia di view
     $tglSeleksiFormat = $tahunAjaran?->tgl_seleksi
-        ? \Carbon\Carbon::parse($tahunAjaran->tgl_seleksi)->locale('id')->translatedFormat('l, d F Y')
+        ? formatDate($tahunAjaran->tgl_seleksi)
         : null;
 
     $jamSeleksi = '08:00 – 10:00 ' . (function_exists('school_timezone_label') ? school_timezone_label() : 'WITA');

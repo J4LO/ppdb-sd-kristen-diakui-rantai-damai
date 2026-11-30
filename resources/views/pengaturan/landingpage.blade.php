@@ -294,7 +294,7 @@
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-500 font-medium">Waktu Unggah</span>
                                 <span class="text-slate-700 font-medium">
-                                    {{ \Carbon\Carbon::parse($latestPhoto->created_at)->translatedFormat('d M Y, H:i') }} WIB
+                                    {{ formatDateTime($latestPhoto->created_at, true) }}
                                 </span>
                             </div>
                             @endif

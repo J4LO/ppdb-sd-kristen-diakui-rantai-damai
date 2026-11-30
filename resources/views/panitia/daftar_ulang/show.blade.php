@@ -271,12 +271,12 @@
                 </span>
             </div>
 
-            <div class="text-xs sm:text-sm text-slate-600 pt-2 border-t border-slate-100 leading-snug" title="{{ $item->statusBerkas === 'Diterima' ? ($item->jenisBerkas ? 'Dokumen ' . $item->jenisBerkas : 'Dokumen fisik') . ($item->daftarUlang?->tgl_berkas_diterima ? ' • ' . format_school_time($item->daftarUlang->tgl_berkas_diterima, 'j M Y, H.i') : '') : 'Belum diserahkan ke sekolah' }}">
+            <div class="text-xs sm:text-sm text-slate-600 pt-2 border-t border-slate-100 leading-snug" title="{{ $item->statusBerkas === 'Diterima' ? ($item->jenisBerkas ? 'Dokumen ' . $item->jenisBerkas : 'Dokumen fisik') . ($item->daftarUlang?->tgl_berkas_diterima ? ' • ' . formatDateTime($item->daftarUlang->tgl_berkas_diterima, true) : '') : 'Belum diserahkan ke sekolah' }}">
                 @if($item->statusBerkas === 'Diterima')
                     <span>{{ $item->jenisBerkas ? 'Dokumen ' . $item->jenisBerkas : 'Dokumen fisik' }}</span>
                     @if($item->daftarUlang?->tgl_berkas_diterima)
                         <span class="text-slate-400 mx-1">•</span>
-                        <span>{{ format_school_time($item->daftarUlang->tgl_berkas_diterima, 'j M Y, H.i') }}</span>
+                        <span>{{ formatDateTime($item->daftarUlang->tgl_berkas_diterima, true) }}</span>
                     @endif
                 @else
                     <span>Belum diserahkan ke sekolah</span>
@@ -570,7 +570,7 @@
                                     <span class="w-4 h-4 flex items-center justify-center shrink-0 text-slate-400">
                                         <i class="fas fa-calendar-day text-xs" aria-hidden="true"></i>
                                     </span>
-                                    <span>{{ format_school_time($waktuTampil, 'j M Y, H.i') }}</span>
+                                    <span>{{ formatDateTime($waktuTampil, true) }}</span>
                                 </div>
                                 <span class="mx-2 text-slate-300 select-none">•</span>
                                 <div class="inline-flex items-center gap-1.5">
@@ -674,7 +674,7 @@
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col justify-between min-h-[82px]">
                         <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Waktu Diterima</span>
                         <span class="text-[14px] sm:text-[15px] font-semibold text-slate-800 block mt-1 whitespace-nowrap">
-                            {{ $item->daftarUlang?->tgl_berkas_diterima ? format_school_time($item->daftarUlang->tgl_berkas_diterima, 'j M Y, H.i') : '-' }}
+                            {{ $item->daftarUlang?->tgl_berkas_diterima ? formatDateTime($item->daftarUlang->tgl_berkas_diterima, true) : '-' }}
                         </span>
                     </div>
 
@@ -736,7 +736,7 @@
                             <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col justify-between min-h-[82px]">
                                 <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Batas Jatuh Tempo</span>
                                 <span class="text-[14px] sm:text-[15px] font-semibold text-slate-800 block mt-1">
-                                    {{ $item->tglJatuhTempo ? Carbon\Carbon::parse($item->tglJatuhTempo)->isoFormat('D MMMM Y') : 'Belum Ditentukan' }}
+                                    {{ $item->tglJatuhTempo ? formatDate($item->tglJatuhTempo) : 'Belum Ditentukan' }}
                                 </span>
                             </div>
 
@@ -868,12 +868,14 @@
                         <label for="tgl_bayar_du_show" class="block text-xs font-semibold text-slate-700 mb-1">
                             Tanggal Pembayaran <span class="text-red-500">*</span>
                         </label>
-                        <input type="datetime-local"
-                               name="tgl_bayar_du"
-                               id="tgl_bayar_du_show"
-                               required
-                               value="{{ now()->format('Y-m-d\TH:i') }}"
-                               class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 text-sm min-h-[44px]">
+                        <x-date-input
+                            mode="datetime"
+                            name="tgl_bayar_du"
+                            id="tgl_bayar_du_show"
+                            :value="now()"
+                            class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 text-sm min-h-[44px]"
+                            required
+                        />
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -318,7 +318,7 @@
                 </tr>
                 <tr>
                     <th>Tanggal Konfirmasi</th>
-                    <td>{{ $daftarUlang->tgl_daftar_ulang ? \Carbon\Carbon::parse($daftarUlang->tgl_daftar_ulang)->translatedFormat('d F Y') : date('d F Y') }}</td>
+                    <td>{{ formatDate($daftarUlang->tgl_daftar_ulang ?? now()) }}</td>
                 </tr>
             </table>
 

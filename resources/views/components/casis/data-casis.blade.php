@@ -5,9 +5,7 @@
         ? substr($rawNik, 0, 4) . '••••••••' . substr($rawNik, -4)
         : ($rawNik ?: '-');
 
-    $tglLahirFormat = ($casis && $casis->tgl_lahir)
-        ? \Carbon\Carbon::parse($casis->tgl_lahir)->locale('id')->translatedFormat('j M Y')
-        : '-';
+    $tglLahirFormat = formatDate($casis?->tgl_lahir);
 @endphp
 
 <div class="data-card-static overflow-hidden flex flex-col h-full" x-data="{ showNik: false }">

@@ -271,7 +271,7 @@
         {{-- Orang Tua --}}
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between gap-3">
             <div>
-                <p class="text-xs uppercase font-bold tracking-wider text-blue-500">Orang Tua / Casis</p>
+                <p class="text-xs uppercase font-bold tracking-wider text-blue-500">Orang Tua / Calon Siswa</p>
                 <p class="text-2xl sm:text-3xl font-extrabold text-blue-900 mt-1">{{ $totalOrtu ?? 0 }}</p>
                 <p class="text-xs text-slate-500 mt-0.5">Akun pendaftar siswa</p>
             </div>
@@ -507,7 +507,7 @@
                                 @if(!empty($item->last_login_at) || !empty($item->last_seen_at))
                                     @php
                                         $lastLogin = $item->last_login_at ?? $item->last_seen_at;
-                                        $formattedDate = \Carbon\Carbon::parse($lastLogin)->timezone('Asia/Makassar')->translatedFormat('d M Y, H.i') . ' WITA';
+                                        $formattedDate = formatDateTime($lastLogin, true);
                                     @endphp
                                     <span class="text-slate-700 font-medium whitespace-nowrap">{{ $formattedDate }}</span>
                                 @else
@@ -713,7 +713,7 @@
                         <span class="text-slate-400 block uppercase text-[10px]">Terakhir Login</span>
                         <span class="text-slate-700 mt-0.5 block truncate">
                             @if(!empty($item->last_login_at) || !empty($item->last_seen_at))
-                                {{ \Carbon\Carbon::parse($item->last_login_at ?? $item->last_seen_at)->timezone('Asia/Makassar')->translatedFormat('d M Y, H.i') }} WITA
+                                {{ formatDateTime($item->last_login_at ?? $item->last_seen_at, true) }}
                             @else
                                 <span class="text-slate-400">Belum pernah</span>
                             @endif

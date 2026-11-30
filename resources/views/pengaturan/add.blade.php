@@ -46,9 +46,13 @@
                     <label for="mulai_pendaftaran" class="block text-sm font-semibold text-slate-700 mb-2">
                         Tanggal Mulai Pendaftaran <span class="text-red-500">*</span>
                     </label>
-                    <input type="date" id="mulai_pendaftaran" name="mulai_pendaftaran"
+                    <x-date-input
+                        id="mulai_pendaftaran"
+                        name="mulai_pendaftaran"
+                        :value="old('mulai_pendaftaran')"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all"
-                        required>
+                        required
+                    />
                 </div>
 
                 {{-- Batas Pendaftaran --}}
@@ -56,9 +60,13 @@
                     <label for="batas_pendaftaran" class="block text-sm font-semibold text-slate-700 mb-2">
                         Tanggal Batas Pendaftaran <span class="text-red-500">*</span>
                     </label>
-                    <input type="date" id="batas_pendaftaran" name="batas_pendaftaran"
+                    <x-date-input
+                        id="batas_pendaftaran"
+                        name="batas_pendaftaran"
+                        :value="old('batas_pendaftaran')"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all"
-                        required>
+                        required
+                    />
                 </div>
 
                 {{-- Tanggal Seleksi --}}
@@ -66,9 +74,13 @@
                     <label for="tgl_seleksi" class="block text-sm font-semibold text-slate-700 mb-2">
                         Tanggal Seleksi <span class="text-red-500">*</span>
                     </label>
-                    <input type="date" id="tgl_seleksi" name="tgl_seleksi"
+                    <x-date-input
+                        id="tgl_seleksi"
+                        name="tgl_seleksi"
+                        :value="old('tgl_seleksi')"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all"
-                        required>
+                        required
+                    />
                 </div>
 
                 {{-- Kuota --}}
@@ -90,7 +102,7 @@
                     <input type="number" id="biaya_pendaftaran" name="biaya_pendaftaran" min="0" step="5000"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all font-semibold"
                         placeholder="Contoh: 150000" value="150000" required>
-                    <p class="text-slate-400 text-xs mt-1">Biaya pembayaran awal saat pendaftaran akun casis</p>
+                    <p class="text-slate-400 text-xs mt-1">Biaya pembayaran awal saat pendaftaran calon siswa</p>
                 </div>
 
                 {{-- Rincian Biaya Masuk / Daftar Ulang --}}

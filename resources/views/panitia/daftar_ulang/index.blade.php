@@ -208,25 +208,7 @@
          },
          formatIndonesianDate(dateStr) {
              if (!dateStr) return '';
-             try {
-                 const parts = dateStr.split('-');
-                 if (parts.length === 3) {
-                     const year = parseInt(parts[0], 10);
-                     const month = parseInt(parts[1], 10) - 1;
-                     const day = parseInt(parts[2], 10);
-                     const d = new Date(year, month, day);
-                     if (isNaN(d.getTime())) return '';
-                     return new Intl.DateTimeFormat('id-ID', {
-                         weekday: 'long',
-                         day: 'numeric',
-                         month: 'short',
-                         year: 'numeric'
-                     }).format(d);
-                 }
-                 return '';
-             } catch (e) {
-                 return '';
-             }
+             return window.DateUtils ? window.DateUtils.formatDate(dateStr, '') : dateStr;
          },
          trapFocus(e) {
              if (!this.modalBayar) return;
@@ -719,7 +701,7 @@
                                     </span>
                                     @if($item->tglJatuhTempo)
                                         <span class="block text-[11px] text-rose-600 mt-0.5 font-semibold tabular-nums">
-                                            {{ \Carbon\Carbon::parse($item->tglJatuhTempo)->translatedFormat('d M Y') }}
+                                            {{ formatDate($item->tglJatuhTempo) }}
                                         </span>
                                     @endif
                                 </div>
@@ -730,7 +712,7 @@
                                     </span>
                                     @if($item->tglJatuhTempo)
                                         <span class="block text-[11px] text-amber-700 mt-0.5 font-medium tabular-nums">
-                                            {{ \Carbon\Carbon::parse($item->tglJatuhTempo)->translatedFormat('d M Y') }}
+                                            {{ formatDate($item->tglJatuhTempo) }}
                                         </span>
                                     @endif
                                 </div>
@@ -741,7 +723,7 @@
                                     </span>
                                     @if($item->tglJatuhTempo)
                                         <span class="block text-[11px] text-slate-500 mt-0.5 tabular-nums">
-                                            {{ \Carbon\Carbon::parse($item->tglJatuhTempo)->translatedFormat('d M Y') }}
+                                            {{ formatDate($item->tglJatuhTempo) }}
                                         </span>
                                     @endif
                                 </div>
@@ -1028,7 +1010,7 @@
                             @endif
                             @if($item->tglJatuhTempo)
                                 <span class="block text-[11px] {{ $isTerlambat ? 'text-rose-600 font-medium' : 'text-slate-500' }}">
-                                    {{ \Carbon\Carbon::parse($item->tglJatuhTempo)->translatedFormat('d M Y') }}
+                                    {{ formatDate($item->tglJatuhTempo) }}
                                 </span>
                             @endif
                         </div>
@@ -1369,17 +1351,19 @@
                         </p>
                     </div>
 
-                    {{-- E. Field Tanggal Pembayaran (type=date, hapus jam, teks bantu ID, 52px) --}}
+                    {{-- E. Field Tanggal Pembayaran (dd/mm/yyyy, 52px) --}}
                     <div>
                         <label for="tgl_bayar_du" class="block text-xs font-semibold text-slate-700 mb-1">
                             Tanggal Pembayaran <span class="text-rose-500">*</span>
                         </label>
-                        <input type="date"
-                               name="tgl_bayar_du"
-                               id="tgl_bayar_du"
-                               x-model="tglBayarInput"
-                               required
-                               class="du-input-ctrl w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl focus:border-green-700 text-sm font-medium text-slate-900 h-[52px] min-h-[52px]">
+                        <x-date-input
+                            name="tgl_bayar_du"
+                            id="tgl_bayar_du"
+                            hiddenModel="tglBayarInput"
+                            :value="now()->toDateString()"
+                            class="du-input-ctrl w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl focus:border-green-700 text-sm font-medium text-slate-900 h-[52px] min-h-[52px]"
+                            required
+                        />
                         <p class="text-[13px] text-slate-500 mt-1 font-medium"
                            x-text="formatIndonesianDate(tglBayarInput)"></p>
                     </div>

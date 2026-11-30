@@ -266,11 +266,12 @@
                     <label for="start_date" class="block text-xs font-semibold text-slate-700 mb-1.5">
                         Tanggal Observasi Mulai
                     </label>
-                    <input type="date"
-                           id="start_date"
-                           name="start_date"
-                           value="{{ request('start_date') }}"
-                           class="filter-input-control">
+                    <x-date-input
+                        id="start_date"
+                        name="start_date"
+                        :value="request('start_date')"
+                        class="filter-input-control"
+                    />
                 </div>
 
                 {{-- Tanggal Selesai (Span 3) --}}
@@ -278,11 +279,12 @@
                     <label for="end_date" class="block text-xs font-semibold text-slate-700 mb-1.5">
                         Tanggal Observasi Selesai
                     </label>
-                    <input type="date"
-                           id="end_date"
-                           name="end_date"
-                           value="{{ request('end_date') }}"
-                           class="filter-input-control">
+                    <x-date-input
+                        id="end_date"
+                        name="end_date"
+                        :value="request('end_date')"
+                        class="filter-input-control"
+                    />
                 </div>
 
                 {{-- Tombol Aksi (Span 6) --}}
@@ -329,9 +331,9 @@
                         <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 rounded-lg">
                             <i class="fas fa-calendar-week text-[10px]"></i>
                             <span>
-                                {{ request('start_date') ? \Carbon\Carbon::parse(request('start_date'))->format('d/m/Y') : 'Awal' }}
+                                {{ request('start_date') ? formatDate(request('start_date')) : 'Awal' }}
                                 &mdash;
-                                {{ request('end_date') ? \Carbon\Carbon::parse(request('end_date'))->format('d/m/Y') : 'Akhir' }}
+                                {{ request('end_date') ? formatDate(request('end_date')) : 'Akhir' }}
                             </span>
                         </span>
                     @endif
@@ -387,7 +389,7 @@
 
                             {{-- Tanggal Observasi --}}
                             <td class="px-3.5 py-3.5 text-center text-slate-600 text-sm font-medium">
-                                {{ $value->tgl_seleksi ? \Carbon\Carbon::parse($value->tgl_seleksi)->translatedFormat('d M Y') : '-' }}
+                                {{ formatDate($value->tgl_seleksi) }}
                             </td>
 
                             {{-- Nilai Baca --}}
@@ -500,7 +502,7 @@
                 {{-- Tanggal Observasi --}}
                 <div class="text-xs text-slate-500 flex items-center gap-1.5 pt-1 border-t border-slate-100">
                     <i class="fas fa-calendar-alt text-slate-400 text-xs"></i>
-                    <span>Tgl Observasi: <strong class="text-slate-700">{{ $value->tgl_seleksi ? \Carbon\Carbon::parse($value->tgl_seleksi)->translatedFormat('l, d M Y') : '-' }}</strong></span>
+                    <span>Tgl Observasi: <strong class="text-slate-700">{{ formatDate($value->tgl_seleksi) }}</strong></span>
                 </div>
 
                 {{-- Rincian 3 Komponen Nilai --}}

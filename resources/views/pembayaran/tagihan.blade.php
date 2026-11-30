@@ -84,7 +84,7 @@
                                 @endif
                                 <div class="flex justify-between py-1 border-b border-blue-100/60">
                                     <span class="text-slate-500">Waktu Lunas:</span>
-                                    <span class="font-semibold text-green-700">{{ $data->waktu_lunas ? \Carbon\Carbon::parse($data->waktu_lunas)->format('d/m/Y H:i') : '-' }}</span>
+                                    <span class="font-semibold text-green-700">{{ formatDateTime($data->waktu_lunas, true) }}</span>
                                 </div>
                                 <div class="flex justify-between pt-1">
                                     <span class="text-slate-500">Status Gateway:</span>
@@ -148,7 +148,7 @@
                             {{-- Tanggal Submit --}}
                             <div>
                                 <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Tanggal Pembayaran</label>
-                                <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-700 font-medium" value="{{ format_school_time($data->tgl_pembayaran, 'd F Y, H:i') }}" readonly>
+                                <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-700 font-medium" value="{{ formatDateTime($data->tgl_pembayaran, true) }}" readonly>
                             </div>
 
                             {{-- Metode Pembayaran --}}

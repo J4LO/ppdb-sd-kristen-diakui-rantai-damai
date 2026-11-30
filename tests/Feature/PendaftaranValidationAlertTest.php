@@ -47,7 +47,7 @@ class PendaftaranValidationAlertTest extends TestCase
                 ->post(route('prosescasis'), []);
 
             $response->assertRedirect(route('daftarcasis'));
-            $response->assertSessionHasErrors(['nik', 'nama', 'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'jml_saudara', 'alamat', 'no_hp']);
+            $response->assertSessionHasErrors(['nik', 'nama', 'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'jml_saudara', 'alamat', 'nama_ayah', 'nama_ibu', 'no_hp']);
             $response->assertSessionMissing('error');
 
             $page = $this->actingAs($ortu)->get(route('daftarcasis'));
@@ -80,6 +80,8 @@ class PendaftaranValidationAlertTest extends TestCase
                     'jenis_kelamin' => 'Laki-Laki',
                     'jml_saudara' => 1,
                     'alamat' => 'Jl. Mawar No. 1',
+                    'nama_ayah' => 'Bapak Siswa',
+                    'nama_ibu' => 'Ibu Siswa',
                     'no_hp' => '081234567890',
                     'kps' => $failedFile,
                 ]);

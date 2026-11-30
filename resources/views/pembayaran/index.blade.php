@@ -440,19 +440,19 @@
                         // Waktu Bayar vs Waktu Dibuat
                         // Format penuh untuk modal/kartu, serta tanggal & jam terpisah untuk 2 baris rapi di tabel
                         $waktuBayarFormatted = ($isLunas && $value->waktu_lunas)
-                            ? format_school_time($value->waktu_lunas, 'd M Y, H.i')
+                            ? formatDateTime($value->waktu_lunas, true)
                             : null;
                         $waktuBayarTanggal = ($isLunas && $value->waktu_lunas)
-                            ? format_school_time($value->waktu_lunas, 'd M Y', false)
+                            ? formatDate($value->waktu_lunas)
                             : null;
                         $waktuBayarJam = ($isLunas && $value->waktu_lunas)
-                            ? format_school_time($value->waktu_lunas, 'H.i')
+                            ? format_school_time($value->waktu_lunas, 'H:i')
                             : null;
                         $waktuDibuatFormatted = $value->tgl_pembayaran
-                            ? format_school_time($value->tgl_pembayaran, 'd M Y, H.i')
+                            ? formatDateTime($value->tgl_pembayaran, true)
                             : null;
                         $waktuDibuatTanggal = $value->tgl_pembayaran
-                            ? format_school_time($value->tgl_pembayaran, 'd M Y', false)
+                            ? formatDate($value->tgl_pembayaran)
                             : null;
 
                         // Metode Pembayaran Label Ramah
@@ -717,10 +717,10 @@
                 $isPerluPerhatian = $isMenungguOver24h || $isGagal;
 
                 $waktuBayarFormatted = ($isLunas && $value->waktu_lunas)
-                    ? format_school_time($value->waktu_lunas, 'd M Y, H.i')
+                    ? formatDateTime($value->waktu_lunas, true)
                     : null;
                 $waktuDibuatFormatted = $value->tgl_pembayaran
-                    ? format_school_time($value->tgl_pembayaran, 'd M Y, H.i')
+                    ? formatDateTime($value->tgl_pembayaran, true)
                     : null;
 
                 $rawMetode = $value->metode_pembayaran;

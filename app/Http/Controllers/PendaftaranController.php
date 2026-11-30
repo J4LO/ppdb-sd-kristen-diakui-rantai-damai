@@ -214,6 +214,10 @@ class PendaftaranController extends Controller
 
     public function proses(Request $request)
     {
+        $request->merge([
+            'tanggal_lahir' => normalizeDateInput($request->input('tanggal_lahir')),
+        ]);
+
         $validated = $request->validate([
             'email'           => 'required|email|max:100|unique:tb_users,email',
             'password'        => 'required|min:6',
@@ -222,7 +226,7 @@ class PendaftaranController extends Controller
             'nama'            => 'required|string|max:100',
             'jenis_kelamin'   => 'required|in:Laki-Laki,Perempuan',
             'tempat_lahir'    => 'nullable|string|max:100',
-            'tanggal_lahir'   => 'nullable|date',
+            'tanggal_lahir'   => 'nullable|date|before_or_equal:today',
             'alamat'          => 'required|string',
             'nama_ortu'       => 'required|string|max:100',
             'pendidikan_ortu' => 'nullable|string|max:50',
@@ -241,6 +245,8 @@ class PendaftaranController extends Controller
             'alamat.required'        => 'Alamat domisili tempat tinggal wajib diisi.',
             'nama_ortu.required'     => 'Nama orang tua / wali wajib diisi.',
             'no_hp.required'         => 'Nomor telepon/WhatsApp wajib diisi.',
+            'tanggal_lahir.date'     => 'Format tanggal lahir harus valid (dd/mm/yyyy).',
+            'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh di masa depan.',
         ]);
 
         $tahunAjarBerlangsung = TahunAjaran::where('status', 'Berlangsung')->first()

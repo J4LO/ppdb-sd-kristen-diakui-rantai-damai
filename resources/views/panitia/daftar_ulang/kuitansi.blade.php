@@ -249,7 +249,7 @@
             <div>
                 <div class="info-row">
                     <span class="info-label">Waktu Bayar:</span>
-                    <span class="info-val">{{ format_school_time($pembayaran->waktu_lunas ?? $pembayaran->tgl_bayar_du, 'j F Y, H:i') }}</span>
+                    <span class="info-val">{{ formatDateTime($pembayaran->waktu_lunas ?? $pembayaran->tgl_bayar_du, true) }}</span>
                 </div>
                 <div class="info-row">
                     <span class="info-label">Metode Setoran:</span>
@@ -325,7 +325,7 @@
         </div>
 
         <div style="margin-top: 32px; padding-top: 12px; border-top: 1px dashed #cbd5e1; text-align: center; font-size: 11px; color: #94a3b8;">
-            Dokumen kuitansi ini diterbitkan secara resmi oleh Sistem PPDB Online SD Kristen Diakui Rantai Damai pada {{ format_school_time(now(), 'j F Y, H:i') }}.
+            Dokumen kuitansi ini diterbitkan secara resmi oleh Sistem PPDB Online SD Kristen Diakui Rantai Damai pada {{ formatDateTime(now(), true) }}.
         </div>
     </div>
 

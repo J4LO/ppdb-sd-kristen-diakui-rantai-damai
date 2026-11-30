@@ -342,7 +342,7 @@
                         <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 block mb-1">Pendaftaran</span>
                         <p class="text-base font-semibold text-slate-900 mb-1">
                             @if($mulaiDaftar && $batasDaftar)
-                                {{ $mulaiDaftar->translatedFormat('d M') }} – {{ $batasDaftar->translatedFormat('d M Y') }}
+                                {{ formatDate($mulaiDaftar) }} – {{ formatDate($batasDaftar) }}
                             @else
                                 Belum Ditentukan
                             @endif
@@ -375,7 +375,7 @@
                         <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 block mb-1">Seleksi Observasi</span>
                         <p class="text-base font-semibold text-slate-900 mb-0.5">
                             @if($tglSeleksi)
-                                {{ $tglSeleksi->translatedFormat('d M Y') }}
+                                {{ formatDate($tglSeleksi) }}
                             @else
                                 Belum Ditentukan
                             @endif

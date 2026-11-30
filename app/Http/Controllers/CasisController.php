@@ -173,11 +173,55 @@ class CasisController extends Controller
         return view('casis.edit', compact('casis'));
     }
 
+    /**
+     * Bersihkan pemisah ribuan atau karakter non-digit menjadi integer murni sebelum disimpan/divalidasi.
+     */
+    private function sanitizeNominal(mixed $value): ?int
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $trimmed = trim((string) $value);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $digits = preg_replace('/\D/', '', $trimmed);
+        if ($digits === '') {
+            return null;
+        }
+
+        return (int) $digits;
+    }
+
     public function update(Request $request, $id)
     {
         $casis = CalonSiswa::where('id_calon_siswa', $id)->first();
         if (!$casis) {
             return redirect()->route('indexcasis')->with('error', 'Data tidak ditemukan.');
+        }
+
+        if ($request->exists('tanggal_lahir') || $request->exists('tgl_lahir')) {
+            $request->merge([
+                'tanggal_lahir' => normalizeDateInput($request->input('tanggal_lahir', $request->input('tgl_lahir'))),
+            ]);
+            $request->validate([
+                'tanggal_lahir' => 'nullable|date|before_or_equal:today',
+            ], [
+                'tanggal_lahir.date' => 'Format tanggal lahir tidak valid (gunakan dd/mm/yyyy).',
+                'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh di masa depan.',
+            ]);
+        }
+
+        if ($request->exists('nama_ayah') || $request->exists('nama_ibu')) {
+            $request->validate([
+                'nama_ayah' => 'sometimes|required|string|max:225',
+                'nama_ibu'  => 'sometimes|required|string|max:225',
+            ], [
+                'nama_ayah.required' => 'Nama lengkap ayah wajib diisi.',
+                'nama_ibu.required'  => 'Nama lengkap ibu wajib diisi.',
+            ]);
         }
 
         // Update data calon siswa
@@ -195,13 +239,19 @@ class CasisController extends Controller
         $casis->nama_ayah = $request->input('nama_ayah', $casis->nama_ayah ?: $request->input('nama_ortu'));
         $casis->pendidikan_ayah = $request->input('pendidikan_ayah', $casis->pendidikan_ayah ?: $request->input('pendidikan_ortu'));
         $casis->pekerjaan_ayah = $request->input('pekerjaan_ayah', $casis->pekerjaan_ayah ?: $request->input('pekerjaan_ortu'));
-        $casis->penghasilan_ayah = $request->input('penghasilan_ayah', $casis->penghasilan_ayah ?: $request->input('gaji_ortu'));
+        $casis->penghasilan_ayah = $request->exists('penghasilan_ayah')
+            ? $this->sanitizeNominal($request->input('penghasilan_ayah'))
+            : ($request->exists('gaji_ortu')
+                ? $this->sanitizeNominal($request->input('gaji_ortu'))
+                : $casis->penghasilan_ayah);
 
         // Data Ibu
         $casis->nama_ibu = $request->input('nama_ibu', $casis->nama_ibu);
         $casis->pendidikan_ibu = $request->input('pendidikan_ibu', $casis->pendidikan_ibu);
         $casis->pekerjaan_ibu = $request->input('pekerjaan_ibu', $casis->pekerjaan_ibu);
-        $casis->penghasilan_ibu = $request->input('penghasilan_ibu', $casis->penghasilan_ibu);
+        $casis->penghasilan_ibu = $request->exists('penghasilan_ibu')
+            ? $this->sanitizeNominal($request->input('penghasilan_ibu'))
+            : $casis->penghasilan_ibu;
 
         // No HP
         $casis->no_hp_orang_tua = $request->input('no_hp_orang_tua', $request->input('no_hp', $casis->no_hp_orang_tua));
@@ -303,12 +353,20 @@ class CasisController extends Controller
                 }
             }
 
+            // Normalisasi nominal & format tanggal (dd/mm/yyyy atau Y-m-d) sebelum validasi
+            $request->merge([
+                'tanggal_lahir'    => normalizeDateInput($request->input('tanggal_lahir')),
+                'penghasilan_ayah' => $this->sanitizeNominal($request->input('penghasilan_ayah')),
+                'penghasilan_ibu'  => $this->sanitizeNominal($request->input('penghasilan_ibu')),
+                'gaji_ortu'        => $this->sanitizeNominal($request->input('gaji_ortu')),
+            ]);
+
             // Validasi input
             $validatedData = $request->validate([
                 'nik' => 'required|string|max:20',
                 'nama' => 'required|string|max:225',
                 'tempat_lahir' => 'required|string|max:225',
-                'tanggal_lahir' => 'required|date',
+                'tanggal_lahir' => 'required|date|before_or_equal:today',
                 'agama' => 'nullable|string|max:50',
                 'jenis_kelamin' => 'required|in:Laki-Laki,Perempuan',
                 'status_anak' => 'nullable|in:Anak Kandung,Anak Tiri,Anak Angkat',
@@ -317,13 +375,13 @@ class CasisController extends Controller
                 'no_hp_calon_siswa' => 'nullable|string|max:20',
                 
                 // Data Ayah
-                'nama_ayah' => 'nullable|string|max:225',
+                'nama_ayah' => 'required|string|max:225',
                 'pendidikan_ayah' => 'nullable|in:SD,SMP,SMA/SMK,D3,S1,S2,S3',
                 'pekerjaan_ayah' => 'nullable|string|max:225',
                 'penghasilan_ayah' => 'nullable|numeric',
 
                 // Data Ibu
-                'nama_ibu' => 'nullable|string|max:225',
+                'nama_ibu' => 'required|string|max:225',
                 'pendidikan_ibu' => 'nullable|in:SD,SMP,SMA/SMK,D3,S1,S2,S3',
                 'pekerjaan_ibu' => 'nullable|string|max:225',
                 'penghasilan_ibu' => 'nullable|numeric',
@@ -341,9 +399,13 @@ class CasisController extends Controller
                 'nama.required' => 'Nama lengkap wajib diisi.',
                 'tempat_lahir.required' => 'Tempat lahir wajib diisi.',
                 'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
+                'tanggal_lahir.date' => 'Format tanggal lahir tidak valid (gunakan dd/mm/yyyy).',
+                'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh di masa depan.',
                 'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
                 'jml_saudara.required' => 'Jumlah saudara wajib diisi.',
                 'alamat.required' => 'Alamat lengkap wajib diisi.',
+                'nama_ayah.required' => 'Nama lengkap ayah wajib diisi.',
+                'nama_ibu.required' => 'Nama lengkap ibu wajib diisi.',
                 'no_hp.required' => 'Nomor HP / WhatsApp wajib diisi.',
                 'akte.uploaded' => 'File Akta Kelahiran gagal diunggah. Pastikan ukuran file maksimal 2 MB dengan format PDF.',
                 'kk.uploaded'   => 'File Kartu Keluarga (KK) gagal diunggah. Pastikan ukuran file maksimal 2 MB dengan format PDF.',
@@ -377,7 +439,7 @@ class CasisController extends Controller
                 'pendidikan_ibu'      => $request->pendidikan_ibu,
                 'pekerjaan_ayah'      => $request->pekerjaan_ayah ?: $request->pekerjaan_ortu,
                 'pekerjaan_ibu'       => $request->pekerjaan_ibu,
-                'penghasilan_ayah'    => $request->penghasilan_ayah ?: $request->gaji_ortu,
+                'penghasilan_ayah'    => $request->penghasilan_ayah ?? $request->gaji_ortu,
                 'penghasilan_ibu'     => $request->penghasilan_ibu,
                 'no_hp_orang_tua'     => $request->no_hp,
                 'tgl_pendaftaran'     => $existingCasis?->tgl_pendaftaran ?? now(),

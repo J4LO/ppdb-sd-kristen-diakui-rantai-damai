@@ -18,8 +18,8 @@
 
     // Menentukan teks periode
     if (!empty($activeFilter['start_date']) || !empty($activeFilter['end_date'])) {
-        $tglMulai = !empty($activeFilter['start_date']) ? \Carbon\Carbon::parse($activeFilter['start_date'])->format('d/m/Y') : 'Awal';
-        $tglSelesai = !empty($activeFilter['end_date']) ? \Carbon\Carbon::parse($activeFilter['end_date'])->format('d/m/Y') : 'Akhir';
+        $tglMulai = !empty($activeFilter['start_date']) ? formatDate($activeFilter['start_date']) : 'Awal';
+        $tglSelesai = !empty($activeFilter['end_date']) ? formatDate($activeFilter['end_date']) : 'Akhir';
         $periodeText = "{$tglMulai} s/d {$tglSelesai}";
     } else {
         $periodeText = "Seluruh Data";
@@ -67,7 +67,7 @@
             $casis = $value->calonSiswa ?? $value->casis;
             $noReg = $casis?->no_registrasi ?? '-';
             $nama = $casis?->nama_calon_siswa ?? ($casis?->nama ?? '-');
-            $tglBayar = $value->tgl_pembayaran ? \Carbon\Carbon::parse($value->tgl_pembayaran)->format('d-m-Y') : '-';
+            $tglBayar = formatDate($value->tgl_pembayaran);
             $nominal = (float) ($value->jml_pembayaran ?? ($value->jumlah_pembayaran ?? 0));
             $metode = $value->metode_pembayaran ?? ($value->channel ?? 'Midtrans');
             $rawStatus = $value->status_pembayaran ?? ($value->status_bayar ?? '-');

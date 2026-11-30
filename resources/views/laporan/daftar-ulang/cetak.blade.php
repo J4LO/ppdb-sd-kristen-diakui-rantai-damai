@@ -21,8 +21,8 @@
 
     // Menentukan teks periode
     if (!empty($activeFilter['start_date']) || !empty($activeFilter['end_date'])) {
-        $tglMulai = !empty($activeFilter['start_date']) ? date('d/m/Y', strtotime($activeFilter['start_date'])) : 'Awal';
-        $tglSelesai = !empty($activeFilter['end_date']) ? date('d/m/Y', strtotime($activeFilter['end_date'])) : 'Akhir';
+        $tglMulai = !empty($activeFilter['start_date']) ? formatDate($activeFilter['start_date']) : 'Awal';
+        $tglSelesai = !empty($activeFilter['end_date']) ? formatDate($activeFilter['end_date']) : 'Akhir';
         $periodeText = "{$tglMulai} s/d {$tglSelesai}";
     } elseif (!empty($periodText) && $periodText !== 'Periode: Seluruh Data') {
         $periodeText = str_replace('Periode: ', '', $periodText);
@@ -72,7 +72,7 @@
             $casis = $item->calonSiswa ?? ($item->pendaftaran?->casis ?? ($item->seleksi?->pembayaran?->calonSiswa ?? null));
             $nama = $casis?->nama_calon_siswa ?? ($casis?->nama ?? '-');
             $noReg = $casis?->no_registrasi ?? '-';
-            $tglDu = $item->tgl_daftar_ulang ? date('d-m-Y', strtotime($item->tgl_daftar_ulang)) : '-';
+            $tglDu = formatDate($item->tgl_daftar_ulang);
             
             // Penggantian istilah "Cicilan (DP)" menjadi "Cicilan Pertama" pada tampilan Blade
             $rawMetode = $item->metode_pembayaran ?? 'Gateway / Tunai';

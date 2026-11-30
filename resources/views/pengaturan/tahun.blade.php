@@ -31,11 +31,11 @@
         <div class="grid grid-cols-3 gap-3 text-center">
             <div class="bg-white/10 rounded-xl px-4 py-2">
                 <p class="text-green-100 text-xs">Mulai Daftar</p>
-                <p class="text-white font-bold text-sm">{{ $berlangsung->mulai_pendaftaran ? \Carbon\Carbon::parse($berlangsung->mulai_pendaftaran)->format('d M Y') : '-' }}</p>
+                <p class="text-white font-bold text-sm">{{ formatDate($berlangsung->mulai_pendaftaran) }}</p>
             </div>
             <div class="bg-white/10 rounded-xl px-4 py-2">
                 <p class="text-green-100 text-xs">Batas Daftar</p>
-                <p class="text-white font-bold text-sm">{{ $berlangsung->batas_pendaftaran ? \Carbon\Carbon::parse($berlangsung->batas_pendaftaran)->format('d M Y') : '-' }}</p>
+                <p class="text-white font-bold text-sm">{{ formatDate($berlangsung->batas_pendaftaran) }}</p>
             </div>
             <div class="bg-white/10 rounded-xl px-4 py-2">
                 <p class="text-green-100 text-xs">Kuota</p>
@@ -74,9 +74,9 @@
                         <td class="px-2 py-3.5 text-center whitespace-nowrap">
                             <span class="font-bold text-slate-800 text-sm">{{ $value->tahun_ajar }}</span>
                         </td>
-                        <td class="px-2 py-3.5 text-slate-600 text-sm text-center whitespace-nowrap">{{ $value->mulai_pendaftaran ? \Carbon\Carbon::parse($value->mulai_pendaftaran)->format('d M Y') : '-' }}</td>
-                        <td class="px-2 py-3.5 text-slate-600 text-sm text-center whitespace-nowrap">{{ $value->batas_pendaftaran ? \Carbon\Carbon::parse($value->batas_pendaftaran)->format('d M Y') : '-' }}</td>
-                        <td class="px-2 py-3.5 text-slate-600 text-sm text-center whitespace-nowrap">{{ $value->tgl_seleksi ? \Carbon\Carbon::parse($value->tgl_seleksi)->format('d M Y') : '-' }}</td>
+                        <td class="px-2 py-3.5 text-slate-600 text-sm text-center whitespace-nowrap">{{ formatDate($value->mulai_pendaftaran) }}</td>
+                        <td class="px-2 py-3.5 text-slate-600 text-sm text-center whitespace-nowrap">{{ formatDate($value->batas_pendaftaran) }}</td>
+                        <td class="px-2 py-3.5 text-slate-600 text-sm text-center whitespace-nowrap">{{ formatDate($value->tgl_seleksi) }}</td>
                         <td class="px-2 py-3.5 text-center font-medium text-slate-700 text-sm whitespace-nowrap">Rp {{ number_format($value->biaya_pendaftaran ?? 150000, 0, ',', '.') }}</td>
                         <td class="px-2 py-3.5 text-center whitespace-nowrap">
                             <span class="font-bold text-slate-800 text-sm">Rp {{ number_format($value->biaya_daftar_ulang ?? 1000000, 0, ',', '.') }}</span>

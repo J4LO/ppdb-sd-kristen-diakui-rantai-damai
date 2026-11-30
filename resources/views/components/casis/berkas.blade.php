@@ -116,9 +116,9 @@
                         }
                     }
 
-                    // Format tanggal upload (Bahasa Indonesia)
+                    // Format tanggal upload (dd/mm/yyyy)
                     $tglUpload = $doc?->tgl_upload
-                        ? \Carbon\Carbon::parse($doc->tgl_upload)->locale('id')->translatedFormat('d M Y')
+                        ? formatDate($doc->tgl_upload)
                         : null;
                 @endphp
 

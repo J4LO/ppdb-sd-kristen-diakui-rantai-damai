@@ -278,8 +278,8 @@
                             </td>
 
                             {{-- Tgl Daftar --}}
-                            <td class="px-5 py-3.5 align-middle text-center whitespace-nowrap text-xs text-slate-700 font-medium" style="text-align: center !important;" title="Tanggal Pendaftaran: {{ $item->tgl_pendaftaran ? \Carbon\Carbon::parse($item->tgl_pendaftaran)->translatedFormat('d M Y') : '-' }}">
-                                {{ $item->tgl_pendaftaran ? \Carbon\Carbon::parse($item->tgl_pendaftaran)->translatedFormat('d M Y') : '-' }}
+                            <td class="px-5 py-3.5 align-middle text-center whitespace-nowrap text-xs text-slate-700 font-medium" style="text-align: center !important;" title="Tanggal Pendaftaran: {{ formatDate($item->tgl_pendaftaran) }}">
+                                {{ formatDate($item->tgl_pendaftaran) }}
                             </td>
 
                             {{-- Status Dokumen Per-Item --}}

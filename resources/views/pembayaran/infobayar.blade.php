@@ -73,7 +73,7 @@
                         <dd class="sm:w-2/3 mt-1 sm:mt-0 font-semibold text-slate-800">
                             {{ $casis->tmpt_lahir ?? '-' }}
                             @if($casis && $casis->tgl_lahir)
-                            , {{ \Carbon\Carbon::parse($casis->tgl_lahir)->format('d F Y') }}
+                            , {{ formatDate($casis->tgl_lahir) }}
                             @endif
                         </dd>
                     </div>

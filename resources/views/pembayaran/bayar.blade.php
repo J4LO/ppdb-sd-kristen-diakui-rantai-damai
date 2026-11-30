@@ -283,7 +283,7 @@
     // Tanggal seleksi observasi dari tahun ajaran aktif casis
     $tglSeleksiRaw = $casis?->tahunAjaran?->tgl_seleksi;
     $tglSeleksiFormat = $tglSeleksiRaw
-        ? \Carbon\Carbon::parse($tglSeleksiRaw)->locale('id')->translatedFormat('d F Y')
+        ? formatDate($tglSeleksiRaw)
         : 'Sesuai Jadwal Resmi';
 
     // Status konfirmasi pendaftaran dari admin ('Diterima' wajib sebelum membayar, kecuali jika sudah lunas)
@@ -463,7 +463,7 @@
                                     @if($waktuKadaluarsa)
                                         <div id="countdown-wrapper" data-expire="{{ $waktuKadaluarsa->toIso8601String() }}" class="flex items-center gap-1.5 text-amber-950 font-medium">
                                             <i class="fas fa-stopwatch text-amber-800" aria-hidden="true"></i>
-                                            <span>Bayar sebelum <strong>{{ $waktuKadaluarsa->format('d M Y, H:i') }}</strong> WIB:</span>
+                                            <span>Bayar sebelum <strong>{{ formatDateTime($waktuKadaluarsa, true) }}</strong>:</span>
                                             <span id="countdown-timer" class="pay-mono font-bold text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded">Memuat...</span>
                                         </div>
                                     @endif
@@ -540,7 +540,7 @@
                             <div>
                                 <dt class="text-xs sm:text-[13.5px] text-slate-600 font-semibold">Tempat, Tanggal Lahir</dt>
                                 <dd class="text-base font-semibold text-slate-900 mt-1 leading-snug">
-                                    {{ $casis->tmpt_lahir }}, {{ $casis->tgl_lahir ? \Carbon\Carbon::parse($casis->tgl_lahir)->locale('id')->translatedFormat('j F Y') : '-' }}
+                                    {{ $casis->tmpt_lahir }}, {{ formatDate($casis->tgl_lahir) }}
                                 </dd>
                             </div>
 
@@ -588,7 +588,7 @@
                                 </dt>
                                 <dd class="pay-field-box">
                                     <span class="text-sm sm:text-base font-semibold text-slate-900 leading-snug">
-                                        {{ format_school_time($pembayaran?->tgl_pembayaran, 'd M Y, H:i') }}
+                                        {{ formatDateTime($pembayaran?->tgl_pembayaran, true) }}
                                     </span>
                                 </dd>
                             </div>
@@ -729,7 +729,7 @@
                         </div>
                     </div>
                     <div class="mt-4">
-                        <a href="https://wa.me/6281234567890?text={{ urlencode('Halo Panitia PPDB, saya butuh bantuan pembayaran pendaftaran casis ' . ($casis->nama_calon_siswa ?? '')) }}"
+                        <a href="https://wa.me/6281234567890?text={{ urlencode('Halo Panitia PPDB, saya butuh bantuan pembayaran pendaftaran calon siswa ' . ($casis->nama_calon_siswa ?? '')) }}"
                            target="_blank" rel="noopener noreferrer"
                            class="w-full pay-btn-icon bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm rounded-xl py-2.5 px-4 min-h-[44px] transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600 shadow-xs">
                             <i class="fab fa-whatsapp text-[18px] shrink-0" aria-hidden="true"></i>

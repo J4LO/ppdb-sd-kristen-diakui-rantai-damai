@@ -333,11 +333,12 @@
                     <label for="start_date" class="block text-xs font-semibold text-slate-700 mb-1.5">
                         Tanggal Mulai
                     </label>
-                    <input type="date"
-                           id="start_date"
-                           name="start_date"
-                           value="{{ request('start_date') }}"
-                           class="filter-input-control">
+                    <x-date-input
+                        id="start_date"
+                        name="start_date"
+                        :value="request('start_date')"
+                        class="filter-input-control"
+                    />
                 </div>
 
                 {{-- Tanggal Selesai --}}
@@ -345,11 +346,12 @@
                     <label for="end_date" class="block text-xs font-semibold text-slate-700 mb-1.5">
                         Tanggal Selesai
                     </label>
-                    <input type="date"
-                           id="end_date"
-                           name="end_date"
-                           value="{{ request('end_date') }}"
-                           class="filter-input-control">
+                    <x-date-input
+                        id="end_date"
+                        name="end_date"
+                        :value="request('end_date')"
+                        class="filter-input-control"
+                    />
                 </div>
 
                 {{-- Tombol Aksi --}}
@@ -396,9 +398,9 @@
                         <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 rounded-lg">
                             <i class="fas fa-calendar-week text-[10px]" aria-hidden="true"></i>
                             <span>
-                                {{ request('start_date') ? \Carbon\Carbon::parse(request('start_date'))->format('d/m/Y') : 'Awal' }}
+                                {{ request('start_date') ? formatDate(request('start_date')) : 'Awal' }}
                                 &mdash;
-                                {{ request('end_date') ? \Carbon\Carbon::parse(request('end_date'))->format('d/m/Y') : 'Akhir' }}
+                                {{ request('end_date') ? formatDate(request('end_date')) : 'Akhir' }}
                             </span>
                         </span>
                     @endif
@@ -463,7 +465,7 @@
                                 <span>{{ $tmptLahir }}</span>
                                 @if($tglLahir)
                                     <span class="text-slate-400">,</span>
-                                    <span class="text-slate-600">{{ \Carbon\Carbon::parse($tglLahir)->format('d/m/Y') }}</span>
+                                    <span class="text-slate-600">{{ formatDate($tglLahir) }}</span>
                                 @endif
                             </td>
 
@@ -490,7 +492,7 @@
 
                             {{-- Tanggal Pendaftaran --}}
                             <td class="px-4 py-3.5 text-center text-slate-600 text-sm">
-                                {{ $value->tgl_pendaftaran ? \Carbon\Carbon::parse($value->tgl_pendaftaran)->format('d/m/Y') : '-' }}
+                                {{ formatDate($value->tgl_pendaftaran) }}
                             </td>
 
                             {{-- Status Pendaftaran --}}
@@ -589,13 +591,13 @@
                     <div>
                         <span class="text-slate-400 block uppercase text-[10px]">Tgl Lahir / JK</span>
                         <span class="font-medium text-slate-800 mt-0.5 block">
-                            {{ $value->tgl_lahir ? \Carbon\Carbon::parse($value->tgl_lahir)->format('d/m/Y') : '-' }} ({{ $value->jenis_kelamin ?? '-' }})
+                            {{ formatDate($value->tgl_lahir) }} ({{ $value->jenis_kelamin ?? '-' }})
                         </span>
                     </div>
                     <div>
                         <span class="text-slate-400 block uppercase text-[10px]">Tanggal Daftar</span>
                         <span class="font-medium text-slate-800 mt-0.5 block">
-                            {{ $value->tgl_pendaftaran ? \Carbon\Carbon::parse($value->tgl_pendaftaran)->format('d/m/Y') : '-' }}
+                            {{ formatDate($value->tgl_pendaftaran) }}
                         </span>
                     </div>
                     <div class="col-span-2">

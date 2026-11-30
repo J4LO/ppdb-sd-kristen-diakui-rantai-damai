@@ -213,6 +213,10 @@ class AdminDaftarUlangController extends Controller
         $item = $this->decorateCasisDaftarUlang($casis);
         $sisaSaatIni = $item->sisaBiaya;
 
+        $request->merge([
+            'tgl_bayar_du' => normalizeDateTimeInput($request->input('tgl_bayar_du')),
+        ]);
+
         $validated = $request->validate([
             'jml_bayar_du' => ['required', 'numeric', 'min:1000', 'max:' . max(1000, $sisaSaatIni)],
             'tgl_bayar_du' => ['required', 'date'],
@@ -485,12 +489,14 @@ class AdminDaftarUlangController extends Controller
         ]);
 
         // Filter Rentang Tanggal Daftar Ulang
-        if ($request->filled('start_date') && $request->filled('end_date')) {
-            $query->whereBetween('tgl_daftar_ulang', [$request->start_date, $request->end_date]);
-        } elseif ($request->filled('start_date')) {
-            $query->where('tgl_daftar_ulang', '>=', $request->start_date);
-        } elseif ($request->filled('end_date')) {
-            $query->where('tgl_daftar_ulang', '<=', $request->end_date);
+        $startDate = parseDate($request->start_date);
+        $endDate = parseDate($request->end_date);
+        if ($startDate && $endDate) {
+            $query->whereBetween('tgl_daftar_ulang', [$startDate, $endDate]);
+        } elseif ($startDate) {
+            $query->where('tgl_daftar_ulang', '>=', $startDate);
+        } elseif ($endDate) {
+            $query->where('tgl_daftar_ulang', '<=', $endDate);
         }
 
         // Filter Status Daftar Ulang
@@ -572,15 +578,15 @@ class AdminDaftarUlangController extends Controller
 
         $daftarUlang = $this->buildLaporanDaftarUlangQuery($request)->get();
 
-        $startDate = $request->start_date;
-        $endDate = $request->end_date;
+        $startDate = parseDate($request->start_date);
+        $endDate = parseDate($request->end_date);
 
         if ($startDate && $endDate) {
-            $periodText = "Periode: " . date('d/m/Y', strtotime($startDate)) . " sampai " . date('d/m/Y', strtotime($endDate));
+            $periodText = "Periode: " . formatDate($startDate) . " sampai " . formatDate($endDate);
         } elseif ($startDate) {
-            $periodText = "Periode: Mulai " . date('d/m/Y', strtotime($startDate));
+            $periodText = "Periode: Mulai " . formatDate($startDate);
         } elseif ($endDate) {
-            $periodText = "Periode: Sampai " . date('d/m/Y', strtotime($endDate));
+            $periodText = "Periode: Sampai " . formatDate($endDate);
         } else {
             $periodText = "Periode: Seluruh Data";
         }

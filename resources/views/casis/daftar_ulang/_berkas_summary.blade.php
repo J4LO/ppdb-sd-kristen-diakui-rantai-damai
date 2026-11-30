@@ -18,7 +18,7 @@
         <div class="bg-white/90 rounded-lg p-3 border border-emerald-100">
             <dt class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tanggal Diterima</dt>
             <dd class="font-bold text-slate-900 mt-0.5 m-0">
-                {{ $daftarUlang?->tgl_berkas_diterima ? format_school_time($daftarUlang->tgl_berkas_diterima, 'd M Y, H:i') : '-' }}
+                {{ formatDateTime($daftarUlang?->tgl_berkas_diterima, true) }}
             </dd>
         </div>
         <div class="bg-white/90 rounded-lg p-3 border border-emerald-100">

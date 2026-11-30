@@ -18,8 +18,8 @@
 
     // Menentukan teks periode
     if (!empty($activeFilter['start_date']) || !empty($activeFilter['end_date'])) {
-        $tglMulai = !empty($activeFilter['start_date']) ? \Carbon\Carbon::parse($activeFilter['start_date'])->format('d/m/Y') : 'Awal';
-        $tglSelesai = !empty($activeFilter['end_date']) ? \Carbon\Carbon::parse($activeFilter['end_date'])->format('d/m/Y') : 'Akhir';
+        $tglMulai = !empty($activeFilter['start_date']) ? formatDate($activeFilter['start_date']) : 'Awal';
+        $tglSelesai = !empty($activeFilter['end_date']) ? formatDate($activeFilter['end_date']) : 'Akhir';
         $periodeText = "{$tglMulai} s/d {$tglSelesai}";
     } else {
         $periodeText = "Seluruh Data";
@@ -79,7 +79,7 @@
             $rawNik = $casis?->nik_calon_siswa ?? ($casis?->nik ?? '-');
             $maskedNik = $maskNik($rawNik);
             $nama = $casis?->nama_calon_siswa ?? ($casis?->nama ?? '-');
-            $tglSeleksi = $value->tgl_seleksi ? \Carbon\Carbon::parse($value->tgl_seleksi)->format('d-m-Y') : '-';
+            $tglSeleksi = formatDate($value->tgl_seleksi);
             $isLulus = in_array($value->hasil_seleksi, ['Lolos', 'Lulus']);
             $hasilText = $isLulus ? 'LULUS' : 'TIDAK LULUS';
         @endphp

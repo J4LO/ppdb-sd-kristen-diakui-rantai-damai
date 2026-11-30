@@ -560,9 +560,9 @@
                                             <tr class="{{ $isPendingRow ? 'bg-amber-50/40' : '' }}">
                                                 <td class="px-4 py-3 text-center text-slate-700">
                                                     @if($isPendingRow)
-                                                        <span class="font-medium text-amber-900">Dibuat {{ format_school_time($pay->tgl_bayar_du, 'd M Y, H:i') }}</span>
+                                                        <span class="font-medium text-amber-900">Dibuat {{ formatDateTime($pay->tgl_bayar_du, true) }}</span>
                                                     @else
-                                                        <span>{{ format_school_time($pay->tgl_bayar_du, 'd M Y, H:i') }}</span>
+                                                        <span>{{ formatDateTime($pay->tgl_bayar_du, true) }}</span>
                                                     @endif
                                                 </td>
                                                 <td class="px-4 py-3 text-center text-slate-700">{{ $pay->metode_pembayaran ?: 'Midtrans' }}</td>
@@ -940,9 +940,9 @@
                                             <tr class="{{ $isPendingRow ? 'bg-amber-50/40' : 'hover:bg-slate-50/50' }}">
                                                 <td class="px-3.5 py-3 text-center text-slate-700">
                                                     @if($isPendingRow)
-                                                        <span class="font-medium text-amber-900">Dibuat {{ format_school_time($pay->tgl_bayar_du, 'd M Y, H:i') }}</span>
+                                                        <span class="font-medium text-amber-900">Dibuat {{ formatDateTime($pay->tgl_bayar_du, true) }}</span>
                                                     @else
-                                                        <span>{{ format_school_time($pay->tgl_bayar_du, 'd M Y, H:i') }}</span>
+                                                        <span>{{ formatDateTime($pay->tgl_bayar_du, true) }}</span>
                                                     @endif
                                                 </td>
                                                 <td class="px-3.5 py-3 text-center text-slate-700">{{ $pay->metode_pembayaran ?: 'Midtrans (Gateway)' }}</td>
@@ -1151,7 +1151,7 @@
                                         @if(!empty($pembayaranPending->waktu_kadaluarsa))
                                             <p class="text-xs text-amber-800 mt-1 m-0">
                                                 <i class="fas fa-stopwatch mr-1" aria-hidden="true"></i>
-                                                Selesaikan sebelum: <strong>{{ format_school_time($pembayaranPending->waktu_kadaluarsa, 'd M Y, H:i') }}</strong>
+                                                Selesaikan sebelum: <strong>{{ formatDateTime($pembayaranPending->waktu_kadaluarsa, true) }}</strong>
                                             </p>
                                         @else
                                             {{-- TODO: Batas waktu kedaluwarsa belum ditentukan oleh service untuk transaksi pending ini --}}
@@ -1271,7 +1271,7 @@
                                                     <span class="font-medium text-slate-700">
                                                         Termin {{ $termin->urutan }}
                                                         @if($termin->jatuh_tempo)
-                                                            <span class="text-slate-400">({{ $termin->jatuh_tempo->format('d/m/Y') }})</span>
+                                                            <span class="text-slate-400">({{ formatDate($termin->jatuh_tempo) }})</span>
                                                         @endif
                                                     </span>
                                                     <span class="font-semibold {{ $termin->status === 'Lunas' ? 'text-emerald-700' : 'text-slate-800' }}">

@@ -144,7 +144,7 @@
                                 </span>
                             </div>
                             <p class="text-xs sm:text-sm text-emerald-800 font-medium mt-0.5">
-                                Dipublikasikan pada {{ $waktuPublikasi ? \Carbon\Carbon::parse($waktuPublikasi)->translatedFormat('l, d F Y - H:i') : '-' }} WITA
+                                Dipublikasikan pada {{ formatDateTime($waktuPublikasi, true) }}
                                 @if($panitiaPengumum)
                                     oleh <span class="font-bold">{{ $panitiaPengumum->nama_panitia }}</span>
                                 @endif

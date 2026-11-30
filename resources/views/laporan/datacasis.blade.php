@@ -107,7 +107,7 @@
         </div>
         <div class="data-item">
             <span class="data-label">Tempat, Tanggal Lahir</span>
-            <span class="data-value">{{ $casis?->tmpt_lahir ?? '-' }}, {{ $casis?->tgl_lahir ? \Carbon\Carbon::parse($casis->tgl_lahir)->format('d F Y') : '-' }}</span>
+            <span class="data-value">{{ $casis?->tmpt_lahir ?? '-' }}, {{ formatDate($casis?->tgl_lahir) }}</span>
         </div>
         <div class="data-item">
             <span class="data-label">Jenis Kelamin</span>

@@ -47,7 +47,7 @@
                 </div>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1">
                     Tahun Ajaran: <strong class="text-slate-700">{{ $casis->tahunAjaran->tahun_ajaran ?? '-' }}</strong> • 
-                    Tgl Daftar: <strong class="text-slate-700">{{ \Carbon\Carbon::parse($casis->tgl_pendaftaran)->locale('id')->isoFormat('D MMMM Y') }}</strong>
+                    Tgl Daftar: <strong class="text-slate-700">{{ formatDate($casis->tgl_pendaftaran) }}</strong>
                 </p>
             </div>
 
@@ -77,7 +77,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 text-xs">
             <div>
                 <span class="text-slate-400 block font-medium">Tempat, Tanggal Lahir</span>
-                <span class="text-slate-800 font-semibold">{{ $casis->tmpt_lahir }}, {{ \Carbon\Carbon::parse($casis->tgl_lahir)->format('d/m/Y') }}</span>
+                <span class="text-slate-800 font-semibold">{{ $casis->tmpt_lahir }}, {{ formatDate($casis->tgl_lahir) }}</span>
             </div>
             <div>
                 <span class="text-slate-400 block font-medium">Nama Orang Tua / Wali</span>
@@ -178,7 +178,7 @@
                             @endif
 
                             <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
-                                <span>Diunggah: {{ $docAkta->tgl_upload ? \Carbon\Carbon::parse($docAkta->tgl_upload)->format('d/m/Y H:i') : '-' }}</span>
+                                <span>Diunggah: {{ formatDateTime($docAkta->tgl_upload, true) }}</span>
                                 <a href="{{ route('dokumen.show', $docAkta->id_dokumen) }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline inline-flex items-center gap-1">
                                     <i class="fas fa-external-link-alt text-[10px]"></i> Buka di Tab Baru
                                 </a>
@@ -298,7 +298,7 @@
                             @endif
 
                             <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
-                                <span>Diunggah: {{ $docKk->tgl_upload ? \Carbon\Carbon::parse($docKk->tgl_upload)->format('d/m/Y H:i') : '-' }}</span>
+                                <span>Diunggah: {{ formatDateTime($docKk->tgl_upload, true) }}</span>
                                 <a href="{{ route('dokumen.show', $docKk->id_dokumen) }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline inline-flex items-center gap-1">
                                     <i class="fas fa-external-link-alt text-[10px]"></i> Buka di Tab Baru
                                 </a>
@@ -411,7 +411,7 @@
                             </div>
 
                             <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
-                                <span>Diunggah: {{ $docFoto->tgl_upload ? \Carbon\Carbon::parse($docFoto->tgl_upload)->format('d/m/Y H:i') : '-' }}</span>
+                                <span>Diunggah: {{ formatDateTime($docFoto->tgl_upload, true) }}</span>
                                 <a href="{{ route('dokumen.show', $docFoto->id_dokumen) }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline inline-flex items-center gap-1">
                                     <i class="fas fa-external-link-alt text-[10px]"></i> Buka Foto Penuh
                                 </a>
@@ -531,7 +531,7 @@
                             @endif
 
                             <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
-                                <span>Diunggah: {{ $docKps->tgl_upload ? \Carbon\Carbon::parse($docKps->tgl_upload)->format('d/m/Y H:i') : '-' }}</span>
+                                <span>Diunggah: {{ formatDateTime($docKps->tgl_upload, true) }}</span>
                                 <a href="{{ route('dokumen.show', $docKps->id_dokumen) }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline inline-flex items-center gap-1">
                                     <i class="fas fa-external-link-alt text-[10px]"></i> Buka di Tab Baru
                                 </a>
@@ -679,7 +679,7 @@
                     @forelse($logs as $log)
                         <tr class="hover:bg-slate-50/60 transition-colors">
                             <td class="px-4 py-2.5 whitespace-nowrap text-slate-500">
-                                {{ \Carbon\Carbon::parse($log->created_at)->format('d/m/Y H:i:s') }}
+                                {{ formatDateTime($log->created_at, true) }}
                             </td>
                             <td class="px-4 py-2.5 whitespace-nowrap font-semibold text-slate-800">
                                 {{ $log->admin->nama ?? $log->admin->username ?? 'Sistem / Admin' }}

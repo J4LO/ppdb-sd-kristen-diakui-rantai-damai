@@ -18,8 +18,8 @@
 
     // Menentukan teks periode
     if (!empty($activeFilter['start_date']) || !empty($activeFilter['end_date'])) {
-        $tglMulai = !empty($activeFilter['start_date']) ? \Carbon\Carbon::parse($activeFilter['start_date'])->format('d/m/Y') : 'Awal';
-        $tglSelesai = !empty($activeFilter['end_date']) ? \Carbon\Carbon::parse($activeFilter['end_date'])->format('d/m/Y') : 'Akhir';
+        $tglMulai = !empty($activeFilter['start_date']) ? formatDate($activeFilter['start_date']) : 'Awal';
+        $tglSelesai = !empty($activeFilter['end_date']) ? formatDate($activeFilter['end_date']) : 'Akhir';
         $periodeText = "{$tglMulai} s/d {$tglSelesai}";
     } else {
         $periodeText = "Seluruh Data";
@@ -83,11 +83,11 @@
             
             // Format tempat, tanggal lahir
             if ($tmpt && $tgl) {
-                $ttl = $tmpt . ', ' . \Carbon\Carbon::parse($tgl)->format('d-m-Y');
+                $ttl = $tmpt . ', ' . formatDate($tgl);
             } elseif ($tmpt) {
                 $ttl = $tmpt;
             } elseif ($tgl) {
-                $ttl = \Carbon\Carbon::parse($tgl)->format('d-m-Y');
+                $ttl = formatDate($tgl);
             } else {
                 $ttl = '-, -';
             }
@@ -115,7 +115,7 @@
             <td class="col-center">{{ $jk }}</td>
             <td class="col-left">{{ $alamat }}</td>
             <td class="col-center">{{ $noHp }}</td>
-            <td class="col-center" style="white-space: nowrap;">{{ $tglDaftar ? \Carbon\Carbon::parse($tglDaftar)->format('d-m-Y') : '-' }}</td>
+            <td class="col-center" style="white-space: nowrap;">{{ formatDate($tglDaftar) }}</td>
             <td class="col-center" style="white-space: nowrap;">{{ $statusNormalized }}</td>
         </tr>
         @empty

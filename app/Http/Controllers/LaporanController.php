@@ -38,6 +38,27 @@ class LaporanController extends Controller
     }
 
     /**
+     * Terapkan filter rentang tanggal terpadu (mendukung format ISO Y-m-d maupun dd/mm/yyyy).
+     */
+    protected function applyDateRangeFilter($query, string $column, Request $request, bool $withTimeBounds = false): void
+    {
+        $startDate = parseDate($request->input('start_date'));
+        $endDate = parseDate($request->input('end_date'));
+
+        if ($startDate && $endDate) {
+            $from = $withTimeBounds ? $startDate . ' 00:00:00' : $startDate;
+            $to = $withTimeBounds ? $endDate . ' 23:59:59' : $endDate;
+            $query->whereBetween($column, [$from, $to]);
+        } elseif ($startDate) {
+            $from = $withTimeBounds ? $startDate . ' 00:00:00' : $startDate;
+            $query->where($column, '>=', $from);
+        } elseif ($endDate) {
+            $to = $withTimeBounds ? $endDate . ' 23:59:59' : $endDate;
+            $query->where($column, '<=', $to);
+        }
+    }
+
+    /**
      * Membangun query data pendaftaran calon siswa dengan filter dinamis
      */
     protected function buildPendaftaranQuery(Request $request)
@@ -45,13 +66,7 @@ class LaporanController extends Controller
         $query = CalonSiswa::with(['tahunAjaran', 'pembayaran', 'user']);
 
         // Filter Rentang Tanggal Pendaftaran
-        if ($request->filled('start_date') && $request->filled('end_date')) {
-            $query->whereBetween('tgl_pendaftaran', [$request->start_date, $request->end_date]);
-        } elseif ($request->filled('start_date')) {
-            $query->where('tgl_pendaftaran', '>=', $request->start_date);
-        } elseif ($request->filled('end_date')) {
-            $query->where('tgl_pendaftaran', '<=', $request->end_date);
-        }
+        $this->applyDateRangeFilter($query, 'tgl_pendaftaran', $request);
 
         // Filter Status Pendaftaran
         if ($request->filled('filter_program')) {
@@ -155,13 +170,7 @@ class LaporanController extends Controller
         $query = Pembayaran::with(['calonSiswa.tahunAjaran']);
 
         // Filter Rentang Tanggal Pembayaran
-        if ($request->filled('start_date') && $request->filled('end_date')) {
-            $query->whereBetween('tgl_pembayaran', [$request->start_date . ' 00:00:00', $request->end_date . ' 23:59:59']);
-        } elseif ($request->filled('start_date')) {
-            $query->where('tgl_pembayaran', '>=', $request->start_date . ' 00:00:00');
-        } elseif ($request->filled('end_date')) {
-            $query->where('tgl_pembayaran', '<=', $request->end_date . ' 23:59:59');
-        }
+        $this->applyDateRangeFilter($query, 'tgl_pembayaran', $request, true);
 
         // Filter Status Pembayaran
         if ($request->filled('filter_program')) {
@@ -290,13 +299,7 @@ class LaporanController extends Controller
         $query = Seleksi::with(['pembayaran.calonSiswa.tahunAjaran']);
 
         // Filter Rentang Tanggal Penilaian/Seleksi
-        if ($request->filled('start_date') && $request->filled('end_date')) {
-            $query->whereBetween('tgl_seleksi', [$request->start_date, $request->end_date]);
-        } elseif ($request->filled('start_date')) {
-            $query->where('tgl_seleksi', '>=', $request->start_date);
-        } elseif ($request->filled('end_date')) {
-            $query->where('tgl_seleksi', '<=', $request->end_date);
-        }
+        $this->applyDateRangeFilter($query, 'tgl_seleksi', $request);
 
         // Filter Status Kelulusan
         if ($request->filled('status')) {
@@ -425,13 +428,7 @@ class LaporanController extends Controller
             ->whereNotNull('diumumkan_pada')
             ->whereIn('hasil_seleksi', ['Lulus', 'Lolos']);
 
-        if ($request->filled('start_date') && $request->filled('end_date')) {
-            $query->whereBetween('tgl_seleksi', [$request->start_date, $request->end_date]);
-        } elseif ($request->filled('start_date')) {
-            $query->where('tgl_seleksi', '>=', $request->start_date);
-        } elseif ($request->filled('end_date')) {
-            $query->where('tgl_seleksi', '<=', $request->end_date);
-        }
+        $this->applyDateRangeFilter($query, 'tgl_seleksi', $request);
 
         $data = $query->orderBy('id_seleksi', 'desc')->get();
 
@@ -451,13 +448,7 @@ class LaporanController extends Controller
                 ->whereNotNull('diumumkan_pada')
                 ->whereIn('hasil_seleksi', ['Lulus', 'Lolos']);
 
-            if ($request->filled('start_date') && $request->filled('end_date')) {
-                $query->whereBetween('tgl_seleksi', [$request->start_date, $request->end_date]);
-            } elseif ($request->filled('start_date')) {
-                $query->where('tgl_seleksi', '>=', $request->start_date);
-            } elseif ($request->filled('end_date')) {
-                $query->where('tgl_seleksi', '<=', $request->end_date);
-            }
+            $this->applyDateRangeFilter($query, 'tgl_seleksi', $request);
             $data = $query->orderBy('id_seleksi', 'desc')->get();
         } else {
             $data = Session::get('seleksi_diterima');
@@ -489,13 +480,7 @@ class LaporanController extends Controller
             ->whereNotNull('diumumkan_pada')
             ->whereIn('hasil_seleksi', ['Tidak Lulus', 'Tidak Lolos', 'Ditolak']);
 
-        if ($request->filled('start_date') && $request->filled('end_date')) {
-            $query->whereBetween('tgl_seleksi', [$request->start_date, $request->end_date]);
-        } elseif ($request->filled('start_date')) {
-            $query->where('tgl_seleksi', '>=', $request->start_date);
-        } elseif ($request->filled('end_date')) {
-            $query->where('tgl_seleksi', '<=', $request->end_date);
-        }
+        $this->applyDateRangeFilter($query, 'tgl_seleksi', $request);
 
         $data = $query->orderBy('id_seleksi', 'desc')->get();
 
@@ -515,13 +500,7 @@ class LaporanController extends Controller
                 ->whereNotNull('diumumkan_pada')
                 ->whereIn('hasil_seleksi', ['Tidak Lulus', 'Tidak Lolos', 'Ditolak']);
 
-            if ($request->filled('start_date') && $request->filled('end_date')) {
-                $query->whereBetween('tgl_seleksi', [$request->start_date, $request->end_date]);
-            } elseif ($request->filled('start_date')) {
-                $query->where('tgl_seleksi', '>=', $request->start_date);
-            } elseif ($request->filled('end_date')) {
-                $query->where('tgl_seleksi', '<=', $request->end_date);
-            }
+            $this->applyDateRangeFilter($query, 'tgl_seleksi', $request);
             $data = $query->orderBy('id_seleksi', 'desc')->get();
         } else {
             $data = Session::get('seleksi_gagal');

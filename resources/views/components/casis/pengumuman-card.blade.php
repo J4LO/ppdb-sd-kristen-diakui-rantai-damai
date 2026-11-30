@@ -1,10 +1,6 @@
 @php
-    // Nama bulan Indonesia untuk format tanggal
-    $bulanId = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    $formatTgl = function($tgl) use ($bulanId) {
-        if (!$tgl) return '-';
-        $d = \Carbon\Carbon::parse($tgl);
-        return $d->format('d') . ' ' . $bulanId[(int)$d->format('n')] . ' ' . $d->format('Y');
+    $formatTgl = function($tgl) {
+        return formatDate($tgl);
     };
 
     $today = \Carbon\Carbon::now()->startOfDay();

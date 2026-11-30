@@ -885,7 +885,7 @@
         $btnText = 'Isi Formulir Pendaftaran';
         $btnRoute = route('formcasis');
         $btnIcon = 'fas fa-file-alt';
-        $infoWaktu = 'Batas pendaftaran: ' . ($tahunajar->batas_pendaftaran ? \Carbon\Carbon::parse($tahunajar->batas_pendaftaran)->format('d') . ' ' . $bulanId[(int)\Carbon\Carbon::parse($tahunajar->batas_pendaftaran)->format('n')] . ' ' . \Carbon\Carbon::parse($tahunajar->batas_pendaftaran)->format('Y') : '-');
+        $infoWaktu = 'Batas pendaftaran: ' . formatDate($tahunajar->batas_pendaftaran);
     } elseif (!$isLunasBayar && $isDitolakDaftar) {
         $tahapAktif = 2;
         $tahapNama = 'Perbaikan Formulir & Berkas';
@@ -913,7 +913,7 @@
         $btnText = 'Cek Jadwal & Pengumuman';
         $btnRoute = route('pengumuman');
         $btnIcon = 'fas fa-calendar-check';
-        $infoWaktu = ($tahunajar->tgl_seleksi ? \Carbon\Carbon::parse($tahunajar->tgl_seleksi)->format('d') . ' ' . $bulanId[(int)\Carbon\Carbon::parse($tahunajar->tgl_seleksi)->format('n')] . ' ' . \Carbon\Carbon::parse($tahunajar->tgl_seleksi)->format('Y') : '-') . ' · 08:00 – 10:00 ' . school_timezone_label();
+        $infoWaktu = formatDate($tahunajar->tgl_seleksi) . ' · 08:00 – 10:00 ' . school_timezone_label();
     } elseif ($isLulus && $isDaftarUlangSelesai) {
         $tahapAktif = 5;
         $tahapNama = 'Daftar Ulang Selesai';

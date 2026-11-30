@@ -25,10 +25,10 @@
                         <div class="col-sm-6">
                             <form action="{{ route('diterimacasis') }}" method="get" class="form-inline d-flex justify-content-end">
                                 <div class="input-group input-group-sm mr-2">
-                                    <input type="date" name="start_date" id="start_date" class="form-control" placeholder="Tanggal Mulai" value="{{ request('start_date') }}">
+                                    <x-date-input name="start_date" id="start_date" class="form-control" wrapperClass="w-36" :value="request('start_date')" />
                                 </div>
                                 <div class="input-group input-group-sm mr-2">
-                                    <input type="date" name="end_date" id="end_date" class="form-control" placeholder="Tanggal Selesai" value="{{ request('end_date') }}">
+                                    <x-date-input name="end_date" id="end_date" class="form-control" wrapperClass="w-36" :value="request('end_date')" />
                                 </div>
                                 <button type="submit" class="btn btn-info">
                                     <i class="fa fa-search"></i> Cari
@@ -64,7 +64,7 @@
                                     <td>{{ $no+1 }}</td>
                                     <td>{{ $value->casis->nik ?? '-' }}</td>
                                     <td class="text-left">{{ $value->casis->nama ?? '-' }}</td>
-                                    <td>{{ $value->tgl_seleksi ? \Carbon\Carbon::parse($value->tgl_seleksi)->format('d-m-Y') : '-' }}</td>
+                                    <td>{{ formatDate($value->tgl_seleksi) }}</td>
                                     <td>{{ $value->nilai_baca }}</td>
                                     <td>{{ $value->nilai_tulis }}</td>
                                     <td>{{ $value->nilai_hitung }}</td>

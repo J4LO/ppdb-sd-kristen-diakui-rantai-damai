@@ -169,6 +169,8 @@ class KuotaPenerimaanTest extends TestCase
                 'jenis_kelamin' => 'Laki-Laki',
                 'jml_saudara' => 1,
                 'alamat' => 'Jl. Merdeka 1',
+                'nama_ayah' => 'Ayah Test Kuota',
+                'nama_ibu' => 'Ibu Test Kuota',
                 'no_hp' => '081234567890',
             ]);
 

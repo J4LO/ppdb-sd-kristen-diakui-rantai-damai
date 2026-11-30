@@ -22,7 +22,7 @@
 @section('judul-laporan', 'LAPORAN CALON SISWA DITERIMA (LULUS SELEKSI)')
 
 @section('baris-meta')
-    Status: Diterima (Lulus Seleksi) &middot; Tanggal Unduh: {{ $tanggalCetak ?? \Carbon\Carbon::now()->format('d/m/Y') }}
+    Status: Diterima (Lulus Seleksi) &middot; Tanggal Unduh: {{ formatDate(now()) }}
 @endsection
 
 @section('jumlah-data')
@@ -54,7 +54,7 @@
             $rawNik = $casis?->nik_calon_siswa ?? ($casis?->nik ?? '-');
             $maskedNik = $maskNik($rawNik);
             $nama = $casis?->nama_calon_siswa ?? ($casis?->nama ?? '-');
-            $tglSeleksi = $value->tgl_seleksi ? \Carbon\Carbon::parse($value->tgl_seleksi)->format('d-m-Y') : '-';
+            $tglSeleksi = formatDate($value->tgl_seleksi);
         @endphp
         <tr>
             <td class="col-no">{{ $no + 1 }}</td>

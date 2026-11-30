@@ -86,7 +86,7 @@
                     <td class="px-5 py-4 text-center">
                         @if($isDiumumkan)
                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                  title="Diumumkan pada {{ $seleksi->diumumkan_pada?->translatedFormat('d M Y H:i') }}">
+                                  title="Diumumkan pada {{ formatDateTime($seleksi->diumumkan_pada) }}">
                                 <i class="fas fa-lock text-[10px]"></i> Terpublikasi
                             </span>
                         @elseif($seleksi)

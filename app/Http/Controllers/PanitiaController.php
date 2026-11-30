@@ -214,6 +214,10 @@ class PanitiaController extends Controller
      */
     public function simpan(Request $request, $id)
     {
+        $request->merge([
+            'tgl_seleksi' => normalizeDateInput($request->input('tgl_seleksi')),
+        ]);
+
         $validatedData = $request->validate([
             'nilai_baca' => 'required|integer|min:0|max:100',
             'nilai_tulis' => 'required|integer|min:0|max:100',

@@ -213,7 +213,7 @@
                     </div>
                     <div class="flex items-baseline gap-1.5 my-2" aria-label="Total pendaftar: {{ $totalPendaftar }} calon siswa">
                         <span class="text-3xl font-bold text-slate-900 font-heading group-hover:text-green-800 transition-colors">{{ $totalPendaftar }}</span>
-                        <span class="text-sm font-medium text-slate-500">Casis</span>
+                        <span class="text-sm font-medium text-slate-500">Calon Siswa</span>
                     </div>
                     <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                         Akun calon siswa terdaftar pada tahun ajaran aktif
@@ -245,7 +245,7 @@
                         @endif
                     </div>
                     <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                        Dokumen persyaratan casis dinyatakan valid
+                        Dokumen persyaratan calon siswa dinyatakan valid
                     </p>
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-green-700 group-hover:text-green-800">
@@ -266,7 +266,7 @@
                     </div>
                     <div class="flex items-baseline gap-1.5 my-2" aria-label="Siswa lulus seleksi: {{ $totalDiterima }} calon siswa">
                         <span class="text-3xl font-bold text-slate-900 font-heading group-hover:text-green-800 transition-colors">{{ $totalDiterima }}</span>
-                        <span class="text-sm font-medium text-slate-500">Casis</span>
+                        <span class="text-sm font-medium text-slate-500">Calon Siswa</span>
                     </div>
                     <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                         Hasil observasi resmi diumumkan lulus

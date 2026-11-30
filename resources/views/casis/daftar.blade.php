@@ -7,9 +7,10 @@
 <div class="space-y-6">
     
     {{-- Page Header --}}
-    <div class="mb-8">
+    <div>
         <h1 class="text-2xl md:text-3xl text-slate-800 font-bold font-heading">Formulir Pendaftaran Siswa Baru</h1>
         <p class="text-slate-500 text-sm mt-1">Mohon isi data calon siswa dan informasi orang tua/wali dengan lengkap dan benar.</p>
+        <p class="text-xs text-slate-400 mt-1.5">Mendaftar sebagai <span class="font-medium text-slate-600">{{ $user->nama ?? $user->name }}</span></p>
     </div>
 
     <x-validation-summary />
@@ -20,24 +21,6 @@
 
     <form method="post" action="{{ route('prosescasis') }}" enctype="multipart/form-data" class="space-y-6">
         @csrf
-        
-        {{-- Card: Data Akun --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-            <div class="border-b border-slate-100 px-6 py-4 bg-slate-50 flex items-center gap-2">
-                <i class="fas fa-shield-alt text-slate-400"></i>
-                <h3 class="font-bold text-slate-800">Informasi Akun Orang Tua (Read-Only)</h3>
-            </div>
-            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">Nama Pengguna</label>
-                    <input type="text" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-500 cursor-not-allowed" value="{{ $user->nama ?? $user->name }}" readonly>
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">Email Terdaftar</label>
-                    <input type="email" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-500 cursor-not-allowed" value="{{ $user->email }}" readonly>
-                </div>
-            </div>
-        </div>
 
         {{-- Card: Biodata Calon Siswa --}}
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
@@ -61,7 +44,7 @@
 
                 {{-- Nama Lengkap --}}
                 <div>
-                    <label for="nama" class="block text-sm font-semibold text-slate-700 mb-2">Nama Lengkap Casis <span class="text-red-500">*</span></label>
+                    <label for="nama" class="block text-sm font-semibold text-slate-700 mb-2">Nama Lengkap Calon Siswa <span class="text-red-500">*</span></label>
                     <input type="text" name="nama" id="nama" value="{{ old('nama', $casis?->nama_calon_siswa ?? $casis?->nama ?? '') }}" 
                            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all" 
                            placeholder="Sesuai Akta Kelahiran" required>
@@ -78,9 +61,14 @@
                 {{-- Tanggal Lahir --}}
                 <div>
                     <label for="tanggal_lahir" class="block text-sm font-semibold text-slate-700 mb-2">Tanggal Lahir <span class="text-red-500">*</span></label>
-                    <input type="date" name="tanggal_lahir" id="tanggal_lahir" 
-                           value="{{ old('tanggal_lahir', $casis && $casis->tgl_lahir ? $casis->tgl_lahir->format('Y-m-d') : ($casis?->tanggal_lahir ?? '')) }}" 
-                           class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all" required>
+                    <x-date-input
+                        name="tanggal_lahir"
+                        id="tanggal_lahir"
+                        :value="old('tanggal_lahir', $casis && $casis->tgl_lahir ? $casis->tgl_lahir->format('Y-m-d') : ($casis?->tanggal_lahir ?? ''))"
+                        :max="date('Y-m-d')"
+                        class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                        required
+                    />
                 </div>
 
                 {{-- Jenis Kelamin --}}
@@ -130,7 +118,7 @@
 
                 {{-- Alamat Calon Siswa --}}
                 <div class="md:col-span-2">
-                    <label for="alamat" class="block text-sm font-semibold text-slate-700 mb-2">Alamat Domisili Casis <span class="text-red-500">*</span></label>
+                    <label for="alamat" class="block text-sm font-semibold text-slate-700 mb-2">Alamat Domisili Calon Siswa <span class="text-red-500">*</span></label>
                     <input type="text" name="alamat" id="alamat" 
                            value="{{ old('alamat', $casis?->alamat_calon_siswa ?? $casis?->alamat ?? '') }}" 
                            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all" 
@@ -147,11 +135,11 @@
             </div>
             <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label for="nama_ayah" class="block text-sm font-semibold text-slate-700 mb-2">Nama Lengkap Ayah</label>
+                    <label for="nama_ayah" class="block text-sm font-semibold text-slate-700 mb-2">Nama Lengkap Ayah <span class="text-red-500">*</span></label>
                     <input type="text" name="nama_ayah" id="nama_ayah" 
                            value="{{ old('nama_ayah', $casis?->nama_ayah ?? $casis?->nama_ortu ?? '') }}" 
                            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all" 
-                           placeholder="Nama Lengkap Ayah">
+                           placeholder="Nama Lengkap Ayah" required>
                 </div>
 
                 <div>
@@ -174,10 +162,13 @@
 
                 <div>
                     <label for="penghasilan_ayah" class="block text-sm font-semibold text-slate-700 mb-2">Penghasilan Bulanan Ayah (Rp)</label>
-                    <input type="number" name="penghasilan_ayah" id="penghasilan_ayah" 
-                           value="{{ old('penghasilan_ayah', $casis?->penghasilan_ayah ?? $casis?->gaji_ortu ?? '') }}" 
-                           class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all" 
-                           placeholder="Contoh: 3500000">
+                    <x-rupiah-input
+                        name="penghasilan_ayah"
+                        id="penghasilan_ayah"
+                        :value="old('penghasilan_ayah', $casis?->penghasilan_ayah ?? $casis?->gaji_ortu ?? '')"
+                        class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all"
+                        placeholder="Contoh: 3.500.000"
+                    />
                 </div>
             </div>
         </div>
@@ -190,11 +181,11 @@
             </div>
             <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label for="nama_ibu" class="block text-sm font-semibold text-slate-700 mb-2">Nama Lengkap Ibu</label>
+                    <label for="nama_ibu" class="block text-sm font-semibold text-slate-700 mb-2">Nama Lengkap Ibu <span class="text-red-500">*</span></label>
                     <input type="text" name="nama_ibu" id="nama_ibu" 
                            value="{{ old('nama_ibu', $casis?->nama_ibu ?? '') }}" 
                            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:ring-4 focus:ring-rose-500/10 focus:border-rose-500 transition-all" 
-                           placeholder="Nama Lengkap Ibu">
+                           placeholder="Nama Lengkap Ibu" required>
                 </div>
 
                 <div>
@@ -217,10 +208,13 @@
 
                 <div>
                     <label for="penghasilan_ibu" class="block text-sm font-semibold text-slate-700 mb-2">Penghasilan Bulanan Ibu (Rp)</label>
-                    <input type="number" name="penghasilan_ibu" id="penghasilan_ibu" 
-                           value="{{ old('penghasilan_ibu', $casis?->penghasilan_ibu ?? '') }}" 
-                           class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:ring-4 focus:ring-rose-500/10 focus:border-rose-500 transition-all" 
-                           placeholder="Contoh: 2500000">
+                    <x-rupiah-input
+                        name="penghasilan_ibu"
+                        id="penghasilan_ibu"
+                        :value="old('penghasilan_ibu', $casis?->penghasilan_ibu ?? '')"
+                        class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:ring-4 focus:ring-rose-500/10 focus:border-rose-500 transition-all"
+                        placeholder="Contoh: 2.500.000"
+                    />
                 </div>
             </div>
         </div>

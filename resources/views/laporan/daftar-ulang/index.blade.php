@@ -376,11 +376,12 @@
                     <label for="start_date" class="block text-xs font-semibold text-slate-700 mb-1.5">
                         Tanggal Mulai
                     </label>
-                    <input type="date"
-                           id="start_date"
-                           name="start_date"
-                           value="{{ request('start_date') }}"
-                           class="filter-input-control">
+                    <x-date-input
+                        id="start_date"
+                        name="start_date"
+                        :value="request('start_date')"
+                        class="filter-input-control"
+                    />
                 </div>
 
                 {{-- Tanggal Selesai --}}
@@ -388,11 +389,12 @@
                     <label for="end_date" class="block text-xs font-semibold text-slate-700 mb-1.5">
                         Tanggal Selesai
                     </label>
-                    <input type="date"
-                           id="end_date"
-                           name="end_date"
-                           value="{{ request('end_date') }}"
-                           class="filter-input-control">
+                    <x-date-input
+                        id="end_date"
+                        name="end_date"
+                        :value="request('end_date')"
+                        class="filter-input-control"
+                    />
                 </div>
 
                 {{-- Status Berkas --}}
@@ -457,9 +459,9 @@
                         <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 rounded-lg">
                             <i class="fas fa-calendar-week text-[10px]" aria-hidden="true"></i>
                             <span>
-                                {{ request('start_date') ? \Carbon\Carbon::parse(request('start_date'))->format('d/m/Y') : 'Awal' }}
+                                {{ request('start_date') ? formatDate(request('start_date')) : 'Awal' }}
                                 &mdash;
-                                {{ request('end_date') ? \Carbon\Carbon::parse(request('end_date'))->format('d/m/Y') : 'Akhir' }}
+                                {{ request('end_date') ? formatDate(request('end_date')) : 'Akhir' }}
                             </span>
                         </span>
                     @endif
@@ -522,7 +524,7 @@
 
                             {{-- Tanggal Daftar Ulang --}}
                             <td class="px-4 py-3.5 text-center text-slate-600 text-sm">
-                                {{ $item->tgl_daftar_ulang ? \Carbon\Carbon::parse($item->tgl_daftar_ulang)->format('d/m/Y') : '-' }}
+                                {{ formatDate($item->tgl_daftar_ulang) }}
                             </td>
 
                             {{-- Setoran Terbayar --}}
@@ -658,7 +660,7 @@
                     <div>
                         <span class="text-slate-400 block uppercase text-[10px]">Metode / Tgl Daftar Ulang</span>
                         <span class="font-medium text-slate-800 mt-0.5 block">
-                            {{ $metode }} &bull; {{ $item->tgl_daftar_ulang ? \Carbon\Carbon::parse($item->tgl_daftar_ulang)->format('d/m/Y') : '-' }}
+                            {{ $metode }} &bull; {{ formatDate($item->tgl_daftar_ulang) }}
                         </span>
                     </div>
                     <div class="col-span-2 pt-1 border-t border-dashed border-slate-100 flex items-center justify-between">

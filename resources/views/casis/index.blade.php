@@ -578,7 +578,7 @@
                         $maskedNik = (strlen($rawNik) >= 8)
                             ? substr($rawNik, 0, 4) . '••••••••' . substr($rawNik, -4)
                             : ($rawNik ?: '-');
-                        $tglDaftar = $value->tgl_pendaftaran ? \Carbon\Carbon::parse($value->tgl_pendaftaran)->translatedFormat('d M Y') : '-';
+                        $tglDaftar = formatDate($value->tgl_pendaftaran);
 
                         // Kapitalisasi nama orang tua agar konsisten
                         $namaAyah = $value->nama_ayah ? Str::title($value->nama_ayah) : '-';
@@ -818,7 +818,7 @@
                 $maskedNik = (strlen($rawNik) >= 8)
                     ? substr($rawNik, 0, 4) . '••••••••' . substr($rawNik, -4)
                     : ($rawNik ?: '-');
-                $tglDaftar = $value->tgl_pendaftaran ? \Carbon\Carbon::parse($value->tgl_pendaftaran)->translatedFormat('d M Y') : '-';
+                $tglDaftar = formatDate($value->tgl_pendaftaran);
 
                 $namaAyah = $value->nama_ayah ? Str::title($value->nama_ayah) : '-';
                 $namaIbu = $value->nama_ibu ? Str::title($value->nama_ibu) : '-';

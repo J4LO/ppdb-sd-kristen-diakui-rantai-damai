@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="app-display-timezone" content="{{ school_timezone() }}">
     <title>@yield('title', 'Portal Calon Siswa') — PPDB SD Kristen</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-sd-kristen-diakui-rantai-damai.png') }}">
 

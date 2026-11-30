@@ -315,7 +315,7 @@
             <tr>
                 <td class="col-label">Tempat, Tanggal Lahir</td>
                 <td class="col-separator">:</td>
-                <td class="col-value">{{ $casis->tmpt_lahir ?? '-' }}, {{ $casis->tgl_lahir ? \Carbon\Carbon::parse($casis->tgl_lahir)->translatedFormat('d F Y') : '-' }}</td>
+                <td class="col-value">{{ $casis->tmpt_lahir ?? '-' }}, {{ formatDate($casis->tgl_lahir) }}</td>
             </tr>
             <tr>
                 <td class="col-label">Jenis Kelamin</td>

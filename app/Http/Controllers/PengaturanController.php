@@ -166,6 +166,20 @@ class PengaturanController extends Controller
 
     public function simpan(Request $request)
     {
+        $request->merge([
+            'mulai_pendaftaran' => normalizeDateInput($request->input('mulai_pendaftaran')),
+            'batas_pendaftaran' => normalizeDateInput($request->input('batas_pendaftaran')),
+            'tgl_seleksi' => normalizeDateInput($request->input('tgl_seleksi')),
+        ]);
+
+        $request->validate([
+            'mulai_pendaftaran' => 'required|date',
+            'batas_pendaftaran' => 'required|date|after_or_equal:mulai_pendaftaran',
+            'tgl_seleksi' => 'required|date',
+        ], [
+            'batas_pendaftaran.after_or_equal' => 'Tanggal batas pendaftaran tidak boleh sebelum tanggal mulai pendaftaran.',
+        ]);
+
         $biayaPembangunan = (float) $request->input('biaya_pembangunan', 0);
         $biayaBuku = (float) $request->input('biaya_buku', 0);
         $biayaSeragam = (float) $request->input('biaya_seragam', 0);
@@ -207,6 +221,12 @@ class PengaturanController extends Controller
     public function update(Request $request, $id)
     {
         $existing = TahunAjaran::where('id_tahun_ajaran', $id)->firstOrFail();
+
+        $request->merge([
+            'mulai_pendaftaran' => normalizeDateInput($request->input('mulai_pendaftaran')),
+            'batas_pendaftaran' => normalizeDateInput($request->input('batas_pendaftaran')),
+            'tgl_seleksi' => normalizeDateInput($request->input('tgl_seleksi')),
+        ]);
 
         $rules = [
             'status' => 'nullable|in:Belum Dimulai,Berlangsung,Berakhir',

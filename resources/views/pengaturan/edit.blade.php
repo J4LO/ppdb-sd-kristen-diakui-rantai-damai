@@ -61,10 +61,13 @@
                     <label for="mulai_pendaftaran" class="block text-sm font-semibold text-slate-700 mb-2">
                         Tanggal Mulai Pendaftaran <span class="text-red-500">*</span>
                     </label>
-                    <input type="date" id="mulai_pendaftaran" name="mulai_pendaftaran"
-                        value="{{ old('mulai_pendaftaran', $data->mulai_pendaftaran?->format('Y-m-d')) }}"
+                    <x-date-input
+                        id="mulai_pendaftaran"
+                        name="mulai_pendaftaran"
+                        :value="old('mulai_pendaftaran', $data->mulai_pendaftaran?->format('Y-m-d'))"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
-                        required>
+                        required
+                    />
                 </div>
 
                 {{-- Batas Pendaftaran --}}
@@ -72,10 +75,13 @@
                     <label for="batas_pendaftaran" class="block text-sm font-semibold text-slate-700 mb-2">
                         Tanggal Batas Pendaftaran <span class="text-red-500">*</span>
                     </label>
-                    <input type="date" id="batas_pendaftaran" name="batas_pendaftaran"
-                        value="{{ old('batas_pendaftaran', $data->batas_pendaftaran?->format('Y-m-d')) }}"
+                    <x-date-input
+                        id="batas_pendaftaran"
+                        name="batas_pendaftaran"
+                        :value="old('batas_pendaftaran', $data->batas_pendaftaran?->format('Y-m-d'))"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
-                        required>
+                        required
+                    />
                 </div>
 
                 {{-- Tanggal Seleksi --}}
@@ -83,10 +89,13 @@
                     <label for="tgl_seleksi" class="block text-sm font-semibold text-slate-700 mb-2">
                         Tanggal Seleksi <span class="text-red-500">*</span>
                     </label>
-                    <input type="date" id="tgl_seleksi" name="tgl_seleksi"
-                        value="{{ old('tgl_seleksi', $data->tgl_seleksi?->format('Y-m-d')) }}"
+                    <x-date-input
+                        id="tgl_seleksi"
+                        name="tgl_seleksi"
+                        :value="old('tgl_seleksi', $data->tgl_seleksi?->format('Y-m-d'))"
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
-                        required>
+                        required
+                    />
                 </div>
 
                 {{-- Kuota --}}

@@ -313,13 +313,13 @@
                         <label for="tanggal_lahir" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
                             Tanggal Lahir
                         </label>
-                        <div class="relative">
-                            <input type="date"
-                                   name="tanggal_lahir"
-                                   id="tanggal_lahir"
-                                   value="{{ old('tanggal_lahir') }}"
-                                   class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
-                        </div>
+                        <x-date-input
+                            name="tanggal_lahir"
+                            id="tanggal_lahir"
+                            :value="old('tanggal_lahir')"
+                            :max="date('Y-m-d')"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                        />
                     </div>
 
                     {{-- Alamat Domisili --}}

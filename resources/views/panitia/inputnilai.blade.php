@@ -247,20 +247,10 @@
 
          get tglFormatted() {
              if (!this.tglSeleksi) return 'Pilih tanggal...';
-             try {
-                 const parts = this.tglSeleksi.split('-');
-                 if (parts.length !== 3) return this.tglSeleksi;
-                 const year = parseInt(parts[0], 10);
-                 const month = parseInt(parts[1], 10) - 1;
-                 const day = parseInt(parts[2], 10);
-                 const d = new Date(year, month, day);
-                 if (isNaN(d.getTime())) return this.tglSeleksi;
-                 const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-                 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-                 return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
-             } catch (e) {
-                 return this.tglSeleksi;
+             if (window.DateUtils) {
+                 return window.DateUtils.formatDate(this.tglSeleksi, this.tglSeleksi);
              }
+             return this.tglSeleksi;
          },
 
          get isHariIni() {
@@ -378,27 +368,30 @@
                         Tanggal Penilaian Observasi <span class="text-rose-500">*</span>
                     </label>
 
-                    {{-- Kotak Input Tanggal: Seragam dengan score-input-box dan Ikon Kalender Standar --}}
+                    {{-- Kotak Input Tanggal: Seragam dengan score-input-box dan Format dd/mm/yyyy --}}
                     <div class="score-input-box {{ $isLocked ? 'is-locked' : '' }} @error('tgl_seleksi') has-error @enderror">
                         <div class="score-icon-box">
                             <i class="fas fa-calendar-alt text-sm"></i>
                         </div>
-                        <input type="date"
-                               id="tgl_seleksi"
-                               name="tgl_seleksi"
-                               max="{{ date('Y-m-d') }}"
-                               x-model="tglSeleksi"
-                               value="{{ old('tgl_seleksi', ($seleksi && $seleksi->tgl_seleksi ? \Carbon\Carbon::parse($seleksi->tgl_seleksi)->format('Y-m-d') : date('Y-m-d'))) }}"
-                               @click="try { if (!isLocked && $el.showPicker) $el.showPicker(); } catch (e) {}"
-                               class="date-input-field"
-                               aria-describedby="tgl-desc"
-                               {{ $isLocked ? 'readonly disabled' : 'required' }}>
+                        <x-date-input
+                            id="tgl_seleksi"
+                            name="tgl_seleksi"
+                            :max="date('Y-m-d')"
+                            :value="old('tgl_seleksi', ($seleksi && $seleksi->tgl_seleksi ? \Carbon\Carbon::parse($seleksi->tgl_seleksi)->format('Y-m-d') : date('Y-m-d')))"
+                            hiddenModel="tglSeleksi"
+                            wrapperClass="flex-1 relative"
+                            class="date-input-field bg-transparent border-0 p-0 focus:ring-0"
+                            aria-describedby="tgl-desc"
+                            :readonly="$isLocked"
+                            :disabled="$isLocked"
+                            :required="!$isLocked"
+                        />
                     </div>
 
                     <div class="text-xs text-slate-500 font-medium pt-0.5">
                         <span class="text-slate-500">Format:</span>
                         <strong class="text-emerald-800 font-semibold" x-text="tglFormatted">
-                            {{ $seleksi && $seleksi->tgl_seleksi ? \Carbon\Carbon::parse($seleksi->tgl_seleksi)->translatedFormat('l, j M Y') : \Carbon\Carbon::now()->translatedFormat('l, j M Y') }}
+                            {{ formatDate($seleksi?->tgl_seleksi ?? now()) }}
                         </strong>
                     </div>
 
@@ -420,7 +413,7 @@
                             <i class="fas fa-user-edit text-sm"></i>
                         </div>
                         <div class="flex-1 min-w-0 truncate text-[15px] font-medium text-slate-700">
-                            <span>Dinilai pada <strong class="text-slate-900 font-semibold">{{ \Carbon\Carbon::parse($seleksi->tgl_seleksi)->translatedFormat('d M Y') }}</strong>@if($seleksi->panitia) oleh <strong class="text-slate-900 font-semibold">{{ $seleksi->panitia->nama_panitia }}</strong>@endif</span>
+                            <span>Dinilai pada <strong class="text-slate-900 font-semibold">{{ formatDate($seleksi->tgl_seleksi) }}</strong>@if($seleksi->panitia) oleh <strong class="text-slate-900 font-semibold">{{ $seleksi->panitia->nama_panitia }}</strong>@endif</span>
                         </div>
                     </div>
                     <p class="text-xs text-slate-500 font-medium pt-0.5">Data tersimpan di sistem seleksi.</p>
