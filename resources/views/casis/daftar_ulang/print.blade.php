@@ -349,12 +349,12 @@
                 <!-- Sel Tengah: Ruang Kosong -->
                 <td class="ttd-tengah"></td>
 
-                <!-- Kolom Kanan: Panitia Penerimaan Siswa Baru -->
+                <!-- Kolom Kanan: Admin PPDB -->
                 <td class="ttd-col ttd-col-kanan">
                     <p class="ttd-label">{{ $kotaSekolah }}, {{ $tanggalCetak }}</p>
-                    <p class="ttd-jabatan">Panitia Penerimaan Siswa Baru</p>
+                    <p class="ttd-jabatan">Admin PPDB</p>
                     <div class="ttd-garis"></div>
-                    <p class="ttd-nama">{{ $namaPanitia }}</p>
+                    <p class="ttd-nama">{{ $namaAdmin ?? 'Admin PPDB' }}</p>
                 </td>
             </tr>
         </table>

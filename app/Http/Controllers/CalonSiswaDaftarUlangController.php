@@ -477,8 +477,20 @@ class CalonSiswaDaftarUlangController extends Controller
         $namaKepalaSekolah = $tahunAjar?->nama_kepala_sekolah 
             ?? (TahunAjaran::where('status', 'Berlangsung')->value('nama_kepala_sekolah') ?? config('sekolah.kepala_sekolah', 'Serni, S.Pd.K'));
 
-        $panitia = User::where('role', 'Panitia')->first();
-        $namaPanitia = $panitia?->nama ?? 'Panitia PPDB';
+        $adminUser = User::where('role', 'Admin')->first();
+        $pembayaranTerakhirLunas = $daftarUlang->pembayaranDaftarUlang
+            ->whereIn('status_du', ['Lunas', 'Diterima'])
+            ->sortByDesc('tgl_bayar_du')
+            ->first();
+
+        $kandidatNama = collect([
+            $daftarUlang->penerima_berkas,
+            $pembayaranTerakhirLunas?->dicatat_oleh,
+            $adminUser?->nama,
+            $adminUser?->name,
+        ])->first(fn ($val) => !empty($val) && !in_array(trim((string) $val), ['Administrator', 'Admin PPDB', 'Admin'], true));
+
+        $namaAdmin = $kandidatNama ?: ($adminUser?->nama ?: ($adminUser?->name ?: 'Admin PPDB'));
 
         $bulanIndo = [
             1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
@@ -491,7 +503,7 @@ class CalonSiswaDaftarUlangController extends Controller
 
         return view('casis.daftar_ulang.print', compact(
             'daftarUlang', 'casis', 'seleksi', 'tahunAjar',
-            'namaKepalaSekolah', 'namaPanitia', 'tanggalCetak', 'kotaSekolah'
+            'namaKepalaSekolah', 'namaAdmin', 'tanggalCetak', 'kotaSekolah'
         ));
     }
 
